@@ -2,20 +2,17 @@
 //  ContentView.swift
 //  SeaMemories
 //
-//  Created by Soham Mundhe on 26/5/2026.
+//  Root container that owns AppState and delegates to RootView.
 //
 
 import SwiftUI
 
 struct ContentView: View {
+    @State private var appState = AppState()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        RootView()
+            .environment(appState)
     }
 }
 

@@ -1,0 +1,233 @@
+//
+//  AppState.swift
+//  SeaMemories
+//
+//  Single source of truth. Procedural bottles in the sea are computed on the
+//  fly via `SeaWorld`; only user-cast and user-saved bottles are persisted in
+//  this state. The home camera offset also lives here so the user keeps their
+//  place when navigating away and back.
+//
+
+import CoreGraphics
+import Foundation
+import Observation
+
+enum AppScreen {
+    case home
+    case bottleFocus
+    case noteReading
+    case writeBottle
+    case shore
+}
+
+@Observable
+final class AppState {
+    /// Where the user came from before entering the note reading screen.
+    enum NoteOrigin {
+        case home
+        case shore
+    }
+
+    /// Which screen the app is currently showing.
+    var currentScreen: AppScreen = .home
+
+    /// The bottle the user has tapped on, used by focus + note screens.
+    var selectedBottle: Bottle?
+
+    /// Bottles the user has saved to their personal shore.
+    var savedBottles: [Bottle] = []
+
+    /// Bottles the user has written and cast in this session.
+    var writtenBottles: [Bottle] = []
+
+    /// Short replies left on someone else's bottle note.
+    var notesBack: [NoteBack] = []
+
+    /// Origin context for the current note reading session.
+    private(set) var noteOrigin: NoteOrigin = .home
+
+    /// Persisted camera offset so panning survives navigation.
+    var cameraOffset: CGSize = .zero
+
+    // MARK: - Phase 2 entry
+
+    var hasCompletedOnboarding: Bool = false
+    var selectedWanderMode: WanderMode?
+    var selectedWanderSelection: WanderSelection?
+
+    /// When leaving a note back, remember which bottle prompted the write flow.
+    var noteBackParentBottleID: UUID?
+
+    /// Placeholder for future location-based wandering.
+    var locationPermissionGranted: Bool = false
+    var hasAskedForLocation: Bool = false
+
+    /// Drives the bottle-tilt opening ritual before the note appears.
+    var isOpeningNote: Bool = false
+
+    init() {}
+
+    // MARK: - Wander
+
+    var filteredMemories: [Memory] {
+        MemoryPool.memories(for: selectedWanderSelection)
+    }
+
+    var hasFilteredSeaContent: Bool {
+        !filteredMemories.isEmpty
+    }
+
+    var wanderSeaSubtitle: String {
+        selectedWanderSelection?.seaSubtitle ?? "wandering the open sea"
+    }
+
+    func completeOnboarding() {
+        hasCompletedOnboarding = true
+    }
+
+    func selectWander(_ selection: WanderSelection) {
+        selectedWanderMode = selection.mode
+        selectedWanderSelection = selection
+        cameraOffset = .zero
+        currentScreen = .home
+    }
+
+    func resetWanderChoice() {
+        selectedWanderMode = nil
+        selectedWanderSelection = nil
+        cameraOffset = .zero
+        currentScreen = .home
+    }
+
+    // MARK: - Navigation
+
+    func selectBottleFromSea(_ bottle: Bottle) {
+        selectedBottle = bottle
+        noteOrigin = .home
+        currentScreen = .bottleFocus
+    }
+
+    func openNoteFromFocus() {
+        isOpeningNote = false
+        currentScreen = .noteReading
+    }
+
+    func beginOpeningNote() {
+        isOpeningNote = true
+    }
+
+    func openNoteFromShore(_ bottle: Bottle) {
+        selectedBottle = bottle
+        noteOrigin = .shore
+        currentScreen = .noteReading
+    }
+
+    func releaseNote() {
+        currentScreen = (noteOrigin == .shore) ? .shore : .home
+    }
+
+    func leaveNoteBack() {
+        noteBackParentBottleID = selectedBottle?.id
+        currentScreen = .writeBottle
+    }
+
+    func openShore() {
+        currentScreen = .shore
+    }
+
+    func openWriteBottle() {
+        noteBackParentBottleID = nil
+        currentScreen = .writeBottle
+    }
+
+    func goHome() {
+        currentScreen = .home
+    }
+
+    // MARK: - Note back
+
+    func notesBack(for bottle: Bottle) -> [NoteBack] {
+        notesBack.filter { $0.parentBottleID == bottle.id }
+    }
+
+    func addNoteBack(body: String, tag: String, parentBottleID: UUID) {
+        notesBack.append(
+            NoteBack(parentBottleID: parentBottleID, body: body, tag: tag)
+        )
+    }
+
+    // MARK: - Save / cast
+
+    @discardableResult
+    func saveSelectedToShore() -> Bool {
+        guard var bottle = selectedBottle else { return false }
+        guard !savedBottles.contains(where: { $0.id == bottle.id }) else { return false }
+        bottle.isSaved = true
+        savedBottles.append(bottle)
+        return true
+    }
+
+    var isSelectedBottleSaved: Bool {
+        guard let id = selectedBottle?.id else { return false }
+        return savedBottles.contains(where: { $0.id == id })
+    }
+
+    func nextCastBottle(
+        title: String,
+        body: String,
+        tag: String,
+        placeTag: String = ""
+    ) -> Bottle {
+        let camera = cameraWorldCenter
+        let cameraChunk = SeaWorld.chunkContaining(camera)
+
+        let occupied: Set<ChunkID> = Set(writtenBottles.map {
+            SeaWorld.chunkContaining(CGPoint(x: $0.x, y: $0.y))
+        })
+
+        var candidates: [(chunk: ChunkID, distance: CGFloat)] = []
+        candidates.reserveCapacity(24)
+        for dx in -2...2 {
+            for dy in -2...2 {
+                if dx == 0 && dy == 0 { continue }
+                let chunk = ChunkID(cx: cameraChunk.cx + dx, cy: cameraChunk.cy + dy)
+                if occupied.contains(chunk) { continue }
+                let center = SeaWorld.chunkCenter(cx: chunk.cx, cy: chunk.cy)
+                let distance = hypot(center.x - camera.x, center.y - camera.y)
+                candidates.append((chunk, distance))
+            }
+        }
+        candidates.sort(by: { $0.distance < $1.distance })
+
+        let targetChunk = candidates.first?.chunk
+            ?? ChunkID(cx: cameraChunk.cx + 1, cy: cameraChunk.cy)
+
+        let center = SeaWorld.chunkCenter(cx: targetChunk.cx, cy: targetChunk.cy)
+        let jx = CGFloat.random(in: -SeaWorld.jitterX...SeaWorld.jitterX)
+        let jy = CGFloat.random(in: -SeaWorld.jitterY...SeaWorld.jitterY)
+
+        let assetPool = (1...9).map { String(format: "bottle_%02d", $0) }
+        return Bottle(
+            assetName: assetPool.randomElement() ?? "bottle_01",
+            title: title,
+            body: body,
+            tag: tag,
+            x: center.x + jx,
+            y: center.y + jy,
+            rotation: Double.random(in: -SeaWorld.maxRotation...SeaWorld.maxRotation),
+            scale: CGFloat.random(in: SeaWorld.scaleRange),
+            placeTag: placeTag
+        )
+    }
+
+    @discardableResult
+    func commitCastBottle(_ bottle: Bottle) -> Bool {
+        guard !writtenBottles.contains(where: { $0.id == bottle.id }) else { return false }
+        writtenBottles.append(bottle)
+        return true
+    }
+
+    var cameraWorldCenter: CGPoint {
+        CGPoint(x: -cameraOffset.width, y: -cameraOffset.height)
+    }
+}

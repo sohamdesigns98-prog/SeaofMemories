@@ -1,0 +1,72 @@
+//
+//  Bottle.swift
+//  SeaMemories
+//
+//  The core data model for a memory bottle. The infinite sea generates these
+//  procedurally via `SeaWorld`; user-cast bottles are stored in `AppState`.
+//
+
+import CoreGraphics
+import Foundation
+
+struct Bottle: Identifiable, Equatable {
+    let id: UUID
+    var assetName: String
+    var title: String
+    var body: String
+    var tag: String
+    /// Where the bottle note lives — mocked place label for Phase 2.
+    var placeTag: String
+
+    /// Horizontal world coordinate, in points.
+    var x: CGFloat
+    /// Vertical world coordinate, in points.
+    var y: CGFloat
+    /// Rotation in degrees applied to the bottle illustration.
+    var rotation: Double
+    /// Visual scale multiplier applied to the base bottle frame.
+    var scale: CGFloat
+    var isSaved: Bool
+
+    init(
+        id: UUID = UUID(),
+        assetName: String,
+        title: String,
+        body: String,
+        tag: String,
+        x: CGFloat,
+        y: CGFloat,
+        rotation: Double = 0,
+        scale: CGFloat = 1.0,
+        isSaved: Bool = false,
+        placeTag: String = ""
+    ) {
+        self.id = id
+        self.assetName = assetName
+        self.title = title
+        self.body = body
+        self.tag = tag
+        self.placeTag = placeTag
+        self.x = x
+        self.y = y
+        self.rotation = rotation
+        self.scale = scale
+        self.isSaved = isSaved
+    }
+}
+
+// MARK: - Preview helpers
+
+extension Bottle {
+    /// Cheap preview-only bottles. The real sea is built by `SeaWorld`.
+    static var previewSamples: [Bottle] {
+        [
+            SeaWorld.bottle(forChunk: 0, 0),
+            SeaWorld.bottle(forChunk: 1, 0),
+            SeaWorld.bottle(forChunk: 0, 1),
+            SeaWorld.bottle(forChunk: 1, 1),
+            SeaWorld.bottle(forChunk: 2, 0),
+            SeaWorld.bottle(forChunk: 2, 1)
+        ].compactMap { $0 }
+    }
+}

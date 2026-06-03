@@ -1,0 +1,200 @@
+//
+//  NoteReadingView.swift
+//  SeaMemories
+//
+//  The reading moment: warm paper, rolled note, typewriter body, and
+//  bottle-note actions — keep, leave a note back, let it drift.
+//
+
+import SwiftUI
+
+struct NoteReadingView: View {
+    @Environment(AppState.self) private var appState
+    @State private var savedFlash: Bool = false
+
+    private let rolledNoteHeight: CGFloat = 58
+
+    var body: some View {
+        ZStack {
+            AppColors.paper.ignoresSafeArea()
+
+            if let bottle = appState.selectedBottle {
+                content(for: bottle)
+            } else {
+                missingBottleFallback
+            }
+        }
+    }
+
+    // MARK: - Content
+
+    private func content(for bottle: Bottle) -> some View {
+        VStack(spacing: 0) {
+            topBar
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 12) {
+                    Image("rolled_note")
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(height: rolledNoteHeight)
+                        .padding(.top, 4)
+                        .accessibilityHidden(true)
+
+                    Text(bottle.title)
+                        .font(AppFonts.noteTitle)
+                        .foregroundStyle(AppColors.inkBlue)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+
+                    Text(bottle.tag)
+                        .font(AppFonts.caption)
+                        .foregroundStyle(AppColors.mutedGray)
+                        .tracking(0.4)
+
+                    if !bottle.placeTag.isEmpty {
+                        Text(bottle.placeTag)
+                            .font(AppFonts.caption)
+                            .foregroundStyle(AppColors.mutedGray.opacity(0.8))
+                            .tracking(0.3)
+                    }
+
+                    Rectangle()
+                        .fill(AppColors.inkBlue.opacity(0.18))
+                        .frame(width: 28, height: 1)
+                        .padding(.vertical, 6)
+
+                    TypewriterText(
+                        text: bottle.body,
+                        font: AppFonts.noteBody,
+                        color: AppColors.inkDark,
+                        skipAnimation: appState.noteOrigin == .shore
+                    )
+                    .frame(maxWidth: AppLayout.noteBodyMaxWidth)
+                    .padding(.bottom, 8)
+
+                    if !appState.notesBack(for: bottle).isEmpty {
+                        notesBackSection(for: bottle)
+                    }
+                }
+                .padding(.top, 8)
+                .frame(maxWidth: .infinity)
+            }
+
+            actionRow
+        }
+    }
+
+    private func notesBackSection(for bottle: Bottle) -> some View {
+        VStack(spacing: 6) {
+            Text("notes left back")
+                .font(AppFonts.caption)
+                .foregroundStyle(AppColors.mutedGray)
+                .tracking(0.4)
+                .padding(.top, 8)
+
+            ForEach(appState.notesBack(for: bottle)) { noteBack in
+                Text(noteBack.body)
+                    .font(AppFonts.noteBody)
+                    .foregroundStyle(AppColors.inkDark.opacity(0.85))
+                    .frame(maxWidth: AppLayout.noteBodyMaxWidth)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var topBar: some View {
+        HStack {
+            InkIconButton(
+                systemName: "xmark",
+                label: "Let it drift",
+                tint: AppColors.mutedGray,
+                action: handleRelease
+            )
+            Spacer()
+            if savedFlash {
+                Text("Kept on your shore.")
+                    .font(AppFonts.caption)
+                    .tracking(0.4)
+                    .foregroundStyle(AppColors.inkBlue.opacity(0.65))
+                    .transition(.opacity)
+                    .padding(.trailing, 8)
+            }
+        }
+        .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
+        .padding(.top, 4)
+    }
+
+    private var actionRow: some View {
+        HStack(spacing: 16) {
+            InkButton(
+                title: isSaved ? "kept" : "Keep this note",
+                variant: .quiet,
+                isEnabled: !isSaved,
+                action: handleSave
+            )
+            divider
+            InkButton(title: "Leave a note back", variant: .quiet, action: handleLeaveNoteBack)
+            divider
+            InkButton(title: "Let it drift", variant: .quiet, action: handleRelease)
+        }
+        .padding(.bottom, 24)
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(AppColors.inkBlue.opacity(0.18))
+            .frame(width: 1, height: 10)
+    }
+
+    private var missingBottleFallback: some View {
+        VStack(spacing: 12) {
+            Text("no note here")
+                .font(AppFonts.noteTitle)
+                .foregroundStyle(AppColors.inkBlue)
+            InkButton(title: "back to sea", variant: .outline) {
+                appState.goHome()
+            }
+        }
+    }
+
+    // MARK: - Derived
+
+    private var isSaved: Bool {
+        appState.isSelectedBottleSaved || savedFlash
+    }
+
+    // MARK: - Actions
+
+    private func handleSave() {
+        let didSave = appState.saveSelectedToShore()
+        guard didSave else { return }
+        AppHaptics.success()
+        withAnimation(AppMotion.standardSpring) {
+            savedFlash = true
+        }
+    }
+
+    private func handleLeaveNoteBack() {
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            appState.leaveNoteBack()
+        }
+    }
+
+    private func handleRelease() {
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            appState.releaseNote()
+        }
+    }
+}
+
+#Preview {
+    let state = AppState()
+    state.selectedBottle = Bottle.previewSamples.first
+    state.currentScreen = .noteReading
+    return NoteReadingView()
+        .environment(state)
+}

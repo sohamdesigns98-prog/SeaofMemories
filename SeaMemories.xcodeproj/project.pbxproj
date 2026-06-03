@@ -256,6 +256,13 @@
 				DEVELOPMENT_TEAM = 637NWV7JG2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIAppFonts = (
+					"GeistMono-Regular.ttf",
+					"GeistMono-Medium.ttf",
+					"GeistMono-SemiBold.ttf",
+					"GeistMono-Bold.ttf",
+					"Caveat-SemiBold.ttf",
+				);
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -288,6 +295,13 @@
 				DEVELOPMENT_TEAM = 637NWV7JG2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIAppFonts = (
+					"GeistMono-Regular.ttf",
+					"GeistMono-Medium.ttf",
+					"GeistMono-SemiBold.ttf",
+					"GeistMono-Bold.ttf",
+					"Caveat-SemiBold.ttf",
+				);
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
