@@ -28,8 +28,13 @@ final class AppState {
         case shore
     }
 
+    /// Navigation stack for overlay screens inside the main shell.
+    private(set) var screenStack: [AppScreen] = [.home]
+
     /// Which screen the app is currently showing.
-    var currentScreen: AppScreen = .home
+    var currentScreen: AppScreen {
+        screenStack.last ?? .home
+    }
 
     /// The bottle the user has tapped on, used by focus + note screens.
     var selectedBottle: Bottle?
@@ -85,18 +90,23 @@ final class AppState {
         hasCompletedOnboarding = true
     }
 
+    func revisitOnboarding() {
+        hasCompletedOnboarding = false
+        selectedWanderMode = nil
+    }
+
     func selectWander(_ selection: WanderSelection) {
         selectedWanderMode = selection.mode
         selectedWanderSelection = selection
         cameraOffset = .zero
-        currentScreen = .home
+        resetToHome()
     }
 
     func resetWanderChoice() {
         selectedWanderMode = nil
         selectedWanderSelection = nil
         cameraOffset = .zero
-        currentScreen = .home
+        resetToHome()
     }
 
     // MARK: - Navigation
@@ -104,12 +114,12 @@ final class AppState {
     func selectBottleFromSea(_ bottle: Bottle) {
         selectedBottle = bottle
         noteOrigin = .home
-        currentScreen = .bottleFocus
+        screenStack = [.home, .bottleFocus]
     }
 
     func openNoteFromFocus() {
         isOpeningNote = false
-        currentScreen = .noteReading
+        screenStack = [.home, .bottleFocus, .noteReading]
     }
 
     func beginOpeningNote() {
@@ -119,29 +129,62 @@ final class AppState {
     func openNoteFromShore(_ bottle: Bottle) {
         selectedBottle = bottle
         noteOrigin = .shore
-        currentScreen = .noteReading
+        if screenStack.last == .shore {
+            pushScreen(.noteReading)
+        } else {
+            screenStack = [.home, .bottleFocus, .shore, .noteReading]
+        }
     }
 
     func releaseNote() {
-        currentScreen = (noteOrigin == .shore) ? .shore : .home
+        goBack()
     }
 
     func leaveNoteBack() {
         noteBackParentBottleID = selectedBottle?.id
-        currentScreen = .writeBottle
+        pushScreen(.writeBottle)
     }
 
     func openShore() {
-        currentScreen = .shore
+        if screenStack.last == .bottleFocus {
+            pushScreen(.shore)
+        } else {
+            screenStack = [.home, .bottleFocus, .shore]
+        }
     }
 
     func openWriteBottle() {
         noteBackParentBottleID = nil
-        currentScreen = .writeBottle
+        if screenStack.last == .bottleFocus {
+            pushScreen(.writeBottle)
+        } else {
+            screenStack = [.home, .writeBottle]
+        }
+    }
+
+    func goBack() {
+        guard screenStack.count > 1 else { return }
+        screenStack.removeLast()
+        isOpeningNote = false
     }
 
     func goHome() {
-        currentScreen = .home
+        resetToHome()
+    }
+
+    /// Used by previews and tests to seed navigation state.
+    func setScreenStackForTesting(_ stack: [AppScreen]) {
+        screenStack = stack.isEmpty ? [.home] : stack
+    }
+
+    private func resetToHome() {
+        screenStack = [.home]
+        isOpeningNote = false
+    }
+
+    private func pushScreen(_ screen: AppScreen) {
+        guard screenStack.last != screen else { return }
+        screenStack.append(screen)
     }
 
     // MARK: - Note back

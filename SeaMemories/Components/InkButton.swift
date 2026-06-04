@@ -2,14 +2,8 @@
 //  InkButton.swift
 //  SeaMemories
 //
-//  Small, editorial button. Sharp corners, hugs its label, Geist Mono 12.
-//  Three variants:
-//   - .filled  — white fill, ink text. Primary action. Works on sea & paper.
-//   - .outline — clear fill, thin ink stroke + ink text. Secondary on paper.
-//   - .quiet   — text only, no chrome. Subtle inline action on paper.
-//
-//  No shadows. Padding is fixed to the design tokens so every button on every
-//  screen reads at the same weight.
+//  Minimal editorial button. White fill, ink-blue text, Geist Mono 12,
+//  8pt corner radius. Three variants for sea and paper contexts.
 //
 
 import SwiftUI
@@ -24,7 +18,11 @@ struct InkButton: View {
     let title: String
     var variant: InkButtonVariant = .filled
     var isEnabled: Bool = true
+    /// When true, the button expands to the width offered by its container.
+    var isFullWidth: Bool = false
     let action: () -> Void
+
+    private var cornerRadius: CGFloat { AppLayout.buttonCornerRadius }
 
     var body: some View {
         Button(action: action) {
@@ -32,9 +30,11 @@ struct InkButton: View {
                 .font(AppFonts.button)
                 .tracking(0.2)
                 .foregroundStyle(textColor)
+                .frame(maxWidth: isFullWidth ? .infinity : nil)
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, AppLayout.buttonVerticalPadding)
                 .background(fillColor)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .overlay(strokeOverlay)
         }
         .buttonStyle(InkButtonPressStyle())
@@ -46,22 +46,30 @@ struct InkButton: View {
     private var horizontalPadding: CGFloat {
         switch variant {
         case .filled, .outline: return AppLayout.buttonHorizontalPadding
-        case .quiet:            return 6 // tighter inline padding so it reads as a label
+        case .quiet:            return 10
         }
     }
 
     private var textColor: Color {
-        AppColors.inkBlue
+        switch variant {
+        case .filled, .outline: return AppColors.inkBlue
+        case .quiet:            return AppColors.inkBlue
+        }
     }
 
     private var fillColor: Color {
-        variant == .filled ? AppColors.whiteInk : Color.clear
+        switch variant {
+        case .filled:  return AppColors.whiteInk
+        case .outline: return Color.clear
+        case .quiet:   return Color.clear
+        }
     }
 
     @ViewBuilder
     private var strokeOverlay: some View {
         if variant == .outline {
-            Rectangle().stroke(AppColors.inkBlue.opacity(0.3), lineWidth: 1)
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .stroke(AppColors.inkBlue.opacity(0.3), lineWidth: 1)
         }
     }
 }
@@ -76,8 +84,6 @@ private struct InkButtonPressStyle: ButtonStyle {
 
 // MARK: - Icon button
 
-/// Minimal icon-only button for nav actions like back / close.
-/// Lives in this file because it shares the same press-style + tokens.
 struct InkIconButton: View {
     let systemName: String
     var label: String
@@ -103,9 +109,11 @@ struct InkIconButton: View {
         ZStack {
             AppColors.seaBlue
             VStack(spacing: 10) {
-                InkButton(title: "Add bottle") {}
+                InkButton(title: "Enter the sea", isFullWidth: true) {}
+                    .frame(maxWidth: 260)
                 InkButton(title: "Open Note") {}
             }
+            .padding(.horizontal, 32)
         }
         .frame(height: 180)
 
@@ -115,10 +123,6 @@ struct InkIconButton: View {
                 InkButton(title: "Keep this note") {}
                 InkButton(title: "Leave a note back", variant: .outline) {}
                 InkButton(title: "Let it drift", variant: .quiet) {}
-                HStack {
-                    InkIconButton(systemName: "xmark", label: "Close") {}
-                    InkIconButton(systemName: "chevron.left", label: "Back") {}
-                }
             }
         }
         .frame(height: 240)

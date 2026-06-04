@@ -29,11 +29,13 @@ struct WanderChoiceView: View {
 
     private var choiceGrid: some View {
         VStack(spacing: 0) {
+            choiceTopBar
+
             Text("How do you want to wander?")
                 .font(AppFonts.logo)
                 .foregroundStyle(AppColors.whiteInk)
                 .multilineTextAlignment(.center)
-                .padding(.top, 48)
+                .padding(.top, 16)
                 .padding(.horizontal, 24)
 
             Spacer(minLength: 24)
@@ -74,9 +76,29 @@ struct WanderChoiceView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .background(AppColors.whiteInk)
+            .clipShape(RoundedRectangle(cornerRadius: AppLayout.buttonCornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(mode.title). \(mode.subtitle)")
+    }
+
+    private var choiceTopBar: some View {
+        HStack {
+            InkIconButton(
+                systemName: "chevron.left",
+                label: "Back",
+                tint: AppColors.whiteInk.opacity(0.75),
+                action: {
+                    AppHaptics.light()
+                    withAnimation(AppMotion.standardSpring) {
+                        appState.revisitOnboarding()
+                    }
+                }
+            )
+            Spacer()
+        }
+        .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
+        .padding(.top, 8)
     }
 
     private func options(for mode: WanderMode) -> [String] {

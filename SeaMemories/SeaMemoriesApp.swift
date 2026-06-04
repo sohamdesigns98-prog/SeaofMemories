@@ -37,7 +37,7 @@ enum FontLoader {
         "GeistMono-Medium",
         "GeistMono-SemiBold",
         "GeistMono-Bold",
-        "Caveat-SemiBold"
+        "publico-text-roman"
     ]
 
     static func registerCustomFonts() {

@@ -150,8 +150,10 @@ struct WriteBottleView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(isSelected ? AppColors.whiteInk : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: AppLayout.buttonCornerRadius, style: .continuous))
             .overlay(
-                Rectangle().stroke(AppColors.whiteInk.opacity(isSelected ? 0 : 0.28), lineWidth: 1)
+                RoundedRectangle(cornerRadius: AppLayout.buttonCornerRadius, style: .continuous)
+                    .stroke(AppColors.whiteInk.opacity(isSelected ? 0 : 0.28), lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -254,8 +256,10 @@ struct WriteBottleView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
                 .background(isSelected ? AppColors.whiteInk : Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: AppLayout.buttonCornerRadius, style: .continuous))
                 .overlay(
-                    Rectangle().stroke(AppColors.whiteInk.opacity(isSelected ? 0 : 0.28), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: AppLayout.buttonCornerRadius, style: .continuous)
+                        .stroke(AppColors.whiteInk.opacity(isSelected ? 0 : 0.28), lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)
@@ -301,11 +305,7 @@ struct WriteBottleView: View {
         AppHaptics.light()
         isTextFieldFocused = false
         withAnimation(AppMotion.standardSpring) {
-            if appState.noteBackParentBottleID != nil {
-                appState.currentScreen = .noteReading
-            } else {
-                appState.goHome()
-            }
+            appState.goBack()
         }
     }
 
@@ -320,7 +320,7 @@ struct WriteBottleView: View {
             appState.noteBackParentBottleID = nil
             AppHaptics.success()
             withAnimation(AppMotion.standardSpring) {
-                appState.currentScreen = .noteReading
+                appState.goBack()
             }
             return
         }

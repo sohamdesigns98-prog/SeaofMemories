@@ -59,12 +59,12 @@ struct ShoreView: View {
             HStack {
                 InkIconButton(
                     systemName: "chevron.left",
-                    label: "Back to sea",
+                    label: "Back",
                     tint: AppColors.whiteInk.opacity(0.75),
                     action: {
                         AppHaptics.light()
                         withAnimation(AppMotion.standardSpring) {
-                            appState.goHome()
+                            appState.goBack()
                         }
                     }
                 )
@@ -132,14 +132,14 @@ struct ShoreView: View {
 #Preview("With saved bottles") {
     let state = AppState()
     state.savedBottles = Array(Bottle.previewSamples.prefix(3))
-    state.currentScreen = .shore
+    state.setScreenStackForTesting([.home, .bottleFocus, .shore])
     return ShoreView()
         .environment(state)
 }
 
 #Preview("Empty shore") {
     let state = AppState()
-    state.currentScreen = .shore
+    state.setScreenStackForTesting([.home, .bottleFocus, .shore])
     return ShoreView()
         .environment(state)
 }

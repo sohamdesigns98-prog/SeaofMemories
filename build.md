@@ -77,12 +77,12 @@ Open app → pan infinite sea → tap bottle → focus → open note → read
 
 **Typography**
 
-- **Caveat SemiBold** — logo only (`AppFonts.logo`)
+- **Publico Text Roman** — display titles / logo (`AppFonts.logo`, `AppFonts.onboardingTitle`)
 - **Geist Mono** — all UI, notes, buttons (Regular / Medium / SemiBold)
 
 **Fonts bundled**
 
-- `Fonts/Caveat-SemiBold.ttf`
+- `Fonts/publico-text-roman.otf`
 - `Fonts/GeistMono-Regular.ttf`, `-Medium.ttf`, `-SemiBold.ttf`, `-Bold.ttf`
 - Registered via `INFOPLIST_KEY_UIAppFonts` + runtime `FontLoader`
 
@@ -111,7 +111,7 @@ Open app → pan infinite sea → tap bottle → focus → open note → read
 **Home screen today**
 
 - Full-screen electric blue background
-- Caveat title: *"sea of bottle notes"*
+- Publico title: *"sea of bottle notes"*
 - **No home buttons** (per latest direction)
 - Drag to pan in all directions (`DragGesture`, `minimumDistance: 6`)
 - Viewport culling — only visible chunks rendered
@@ -181,7 +181,7 @@ Open app → pan infinite sea → tap bottle → focus → open note → read
 
 ### `MemoryPool.swift`
 
-- **27 curated memories** with title, body, and tag
+- **15 Sydney bottle notes** with title, full story, write tag, and wander metadata (time / place / feeling)
 - Tags align with write flow: *a rainy day*, *a goodbye*, *something small*, etc.
 
 ### `SeaWorld.swift`

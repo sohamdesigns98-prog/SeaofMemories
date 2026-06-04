@@ -107,10 +107,10 @@ struct NoteReadingView: View {
     private var topBar: some View {
         HStack {
             InkIconButton(
-                systemName: "xmark",
-                label: "Let it drift",
+                systemName: "chevron.left",
+                label: "Back",
                 tint: AppColors.mutedGray,
-                action: handleRelease
+                action: handleBack
             )
             Spacer()
             if savedFlash {
@@ -167,6 +167,13 @@ struct NoteReadingView: View {
 
     // MARK: - Actions
 
+    private func handleBack() {
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            appState.goBack()
+        }
+    }
+
     private func handleSave() {
         let didSave = appState.saveSelectedToShore()
         guard didSave else { return }
@@ -194,7 +201,7 @@ struct NoteReadingView: View {
 #Preview {
     let state = AppState()
     state.selectedBottle = Bottle.previewSamples.first
-    state.currentScreen = .noteReading
+    state.setScreenStackForTesting([.home, .bottleFocus, .noteReading])
     return NoteReadingView()
         .environment(state)
 }

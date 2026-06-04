@@ -92,6 +92,7 @@ struct WanderOptionPickerView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .background(AppColors.whiteInk)
+            .clipShape(RoundedRectangle(cornerRadius: AppLayout.buttonCornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(option)

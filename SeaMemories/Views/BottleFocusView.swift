@@ -152,7 +152,7 @@ struct BottleFocusView: View {
 #Preview {
     let state = AppState()
     state.selectedBottle = Bottle.previewSamples.first
-    state.currentScreen = .bottleFocus
+    state.setScreenStackForTesting([.home, .bottleFocus])
     return BottleFocusView()
         .environment(state)
 }

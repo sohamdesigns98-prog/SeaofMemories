@@ -2,46 +2,79 @@
 //  OnboardingFlowView.swift
 //  SeaMemories
 //
-//  Three quiet intro pages before the user chooses how to wander.
+//  Four intro pages before the user chooses how to wander.
 //
 
 import SwiftUI
+
+private struct OnboardingPageContent {
+    let headline: String
+    let body: String
+    let button: String
+}
 
 struct OnboardingFlowView: View {
     @Environment(AppState.self) private var appState
     @State private var pageIndex: Int = 0
 
-    private let pages: [(text: String, button: String)] = [
-        (
-            "Water has memories.\nOpen bottle notes left by strangers at real places.",
-            "Begin"
+    private let pages: [OnboardingPageContent] = [
+        OnboardingPageContent(
+            headline: "Water has\nmemories",
+            body: """
+            Every place holds what happened there.
+
+            A bench. A kitchen at 3am. A street you used to walk.
+
+            Someone was there before you. They felt something. They left it in the water. This is where those moments live.
+            """,
+            button: "Enter the sea"
         ),
-        (
-            "Wander by time, place, or feeling.",
-            "Continue"
+        OnboardingPageContent(
+            headline: "Find a bottle\nOpen it\nRead it",
+            body: """
+            Each note belongs to a place and a feeling. The sea surfaces what you need, when you need it.
+            """,
+            button: "Continue"
         ),
-        (
-            "Leave a small bottle note of your own.",
-            "Choose how to wander"
+        OnboardingPageContent(
+            headline: "You're never the first to feel this",
+            body: """
+            Anonymous notes from real people at real places. Find what someone left. Leave what you can't keep.
+            """,
+            button: "Continue"
+        ),
+        OnboardingPageContent(
+            headline: "Add yours to the water",
+            body: """
+            Write anything. A moment, a place, a feeling you couldn't hold alone. Leave it for whoever needs it.
+            """,
+            button: "Start Wondering"
         )
     ]
 
     var body: some View {
-        ZStack {
-            AppColors.seaBlue.ignoresSafeArea()
-
-            TabView(selection: $pageIndex) {
-                ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
-                    OnboardingPageView(
-                        bodyText: page.text,
-                        buttonTitle: page.button,
-                        action: { advance(from: index) }
-                    )
-                    .tag(index)
-                }
+        TabView(selection: $pageIndex) {
+            ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+                OnboardingIntroView(
+                    title: page.headline,
+                    bodyText: page.body,
+                    buttonTitle: page.button,
+                    pageIndex: index,
+                    pageCount: pages.count,
+                    onBack: index > 0 ? { goBackPage() } : nil,
+                    action: { advance(from: index) }
+                )
+                .tag(index)
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .background(AppColors.seaBlue.ignoresSafeArea())
+    }
+
+    private func goBackPage() {
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            pageIndex = max(0, pageIndex - 1)
         }
     }
 
