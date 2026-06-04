@@ -43,7 +43,7 @@ struct RootView: View {
 #Preview("Main") {
     let state = AppState()
     state.hasCompletedOnboarding = true
-    state.selectedWanderSelection = .feeling("calm")
+    state.selectedWanderSelection = .emotion
     return RootView()
         .environment(state)
 }

@@ -2,15 +2,24 @@
 //  OceanDecorationLayer.swift
 //  SeaMemories
 //
-//  Onboarding background: sea blue fill plus bottom-anchored wave artwork.
-//  Does not participate in foreground layout.
+//  Onboarding background: paper fill with bottom-anchored border artwork.
 //
 
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 enum OnboardingArtwork {
-    /// Width-to-height ratio of `onboarding.pdf` (measured from asset).
-    static let widthToHeight: CGFloat = 393 / 340
+    /// Width ÷ height of `onboarding` (from bundle image when available).
+    static var widthToHeight: CGFloat {
+        #if canImport(UIKit)
+        if let image = UIImage(named: "onboarding"), image.size.height > 0 {
+            return image.size.width / image.size.height
+        }
+        #endif
+        return 1.15
+    }
 
     static func height(forScreenWidth width: CGFloat) -> CGFloat {
         width / widthToHeight
@@ -18,19 +27,23 @@ enum OnboardingArtwork {
 }
 
 struct OceanDecorationLayer: View {
-    var tint: Color = AppColors.whiteInk
+    var backgroundColor: Color = AppColors.paper
+    var artworkTint: Color = AppColors.inkBlue
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            AppColors.seaBlue
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                backgroundColor
 
-            Image("onboarding")
-                .renderingMode(.template)
-                .resizable()
-                .interpolation(.high)
-                .aspectRatio(OnboardingArtwork.widthToHeight, contentMode: .fit)
-                .foregroundStyle(tint)
-                .frame(maxWidth: .infinity, alignment: .bottom)
+                Image("onboarding")
+                    .renderingMode(.template)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .foregroundStyle(artworkTint)
+                    .frame(width: geo.size.width)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)

@@ -69,7 +69,7 @@ struct InkButton: View {
     private var strokeOverlay: some View {
         if variant == .outline {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .stroke(AppColors.inkBlue.opacity(0.3), lineWidth: 1)
+                .stroke(AppColors.inkBlue, lineWidth: 1)
         }
     }
 }

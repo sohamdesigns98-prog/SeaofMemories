@@ -57,7 +57,6 @@ final class AppState {
     // MARK: - Phase 2 entry
 
     var hasCompletedOnboarding: Bool = false
-    var selectedWanderMode: WanderMode?
     var selectedWanderSelection: WanderSelection?
 
     /// When leaving a note back, remember which bottle prompted the write flow.
@@ -92,18 +91,23 @@ final class AppState {
 
     func revisitOnboarding() {
         hasCompletedOnboarding = false
-        selectedWanderMode = nil
+        selectedWanderSelection = nil
     }
 
     func selectWander(_ selection: WanderSelection) {
-        selectedWanderMode = selection.mode
         selectedWanderSelection = selection
-        cameraOffset = .zero
+        cameraOffset = selection.defaultSeaCameraOffset
         resetToHome()
     }
 
+    /// Switch wander dimension while staying on the home sea.
+    func switchWanderOnSea(_ selection: WanderSelection) {
+        guard selectedWanderSelection != selection else { return }
+        selectedWanderSelection = selection
+        cameraOffset = selection.defaultSeaCameraOffset
+    }
+
     func resetWanderChoice() {
-        selectedWanderMode = nil
         selectedWanderSelection = nil
         cameraOffset = .zero
         resetToHome()

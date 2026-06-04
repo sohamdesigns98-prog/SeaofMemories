@@ -2,7 +2,7 @@
 //  OnboardingFlowView.swift
 //  SeaMemories
 //
-//  Four intro pages before the user chooses how to wander.
+//  Paper + blue border art; centered copy, typewriter body, outline CTA.
 //
 
 import SwiftUI
@@ -16,6 +16,7 @@ private struct OnboardingPageContent {
 struct OnboardingFlowView: View {
     @Environment(AppState.self) private var appState
     @State private var pageIndex: Int = 0
+    @State private var highestPageReached: Int = 0
 
     private let pages: [OnboardingPageContent] = [
         OnboardingPageContent(
@@ -30,21 +31,21 @@ struct OnboardingFlowView: View {
             button: "Enter the sea"
         ),
         OnboardingPageContent(
-            headline: "Find a bottle\nOpen it\nRead it",
+            headline: "Find a bottle\nOpen and read it",
             body: """
             Each note belongs to a place and a feeling. The sea surfaces what you need, when you need it.
             """,
             button: "Continue"
         ),
         OnboardingPageContent(
-            headline: "You're never the first to feel this",
+            headline: "You're never\nthe first to feel this",
             body: """
             Anonymous notes from real people at real places. Find what someone left. Leave what you can't keep.
             """,
             button: "Continue"
         ),
         OnboardingPageContent(
-            headline: "Add yours to the water",
+            headline: "Add yours\nto the water",
             body: """
             Write anything. A moment, a place, a feeling you couldn't hold alone. Leave it for whoever needs it.
             """,
@@ -52,23 +53,90 @@ struct OnboardingFlowView: View {
         )
     ]
 
+    private enum Metrics {
+        static let contentMaxWidth: CGFloat = 270
+        static let contentSpacing: CGFloat = 18
+        static let buttonWidth: CGFloat = 165
+        static let tabContentHeight: CGFloat = 320
+        static let illustrationClearanceRatio: CGFloat = 0.58
+        static let illustrationClearancePadding: CGFloat = 20
+    }
+
     var body: some View {
-        TabView(selection: $pageIndex) {
-            ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
-                OnboardingIntroView(
-                    title: page.headline,
-                    bodyText: page.body,
-                    buttonTitle: page.button,
-                    pageIndex: index,
-                    pageCount: pages.count,
-                    onBack: index > 0 ? { goBackPage() } : nil,
-                    action: { advance(from: index) }
-                )
-                .tag(index)
+        GeometryReader { geo in
+            let illustrationClearance =
+                OnboardingArtwork.height(forScreenWidth: geo.size.width)
+                * Metrics.illustrationClearanceRatio
+                + Metrics.illustrationClearancePadding
+                + geo.safeAreaInsets.bottom
+
+            ZStack {
+                OceanDecorationLayer()
+
+                VStack(spacing: 0) {
+                    Spacer(minLength: max(geo.safeAreaInsets.top + 12, 20))
+
+                    centeredContent
+
+                    Spacer(minLength: illustrationClearance)
+                }
+
+                if pageIndex > 0 {
+                    backButton(topInset: geo.safeAreaInsets.top)
+                }
             }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .background(AppColors.seaBlue.ignoresSafeArea())
+        .ignoresSafeArea()
+        .onChange(of: pageIndex) { _, newValue in
+            highestPageReached = max(highestPageReached, newValue)
+        }
+    }
+
+    private var centeredContent: some View {
+        VStack(spacing: Metrics.contentSpacing) {
+            TabView(selection: $pageIndex) {
+                ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+                    OnboardingTextPage(
+                        title: page.headline,
+                        bodyText: page.body,
+                        animateBody: index >= highestPageReached
+                    )
+                    .tag(index)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: Metrics.tabContentHeight)
+
+            InkButton(
+                title: pages[pageIndex].button,
+                variant: .outline,
+                isFullWidth: true,
+                action: { advance(from: pageIndex) }
+            )
+            .frame(width: Metrics.buttonWidth)
+
+            PageDots(count: pages.count, currentIndex: pageIndex, style: .onPaper)
+        }
+        .frame(maxWidth: Metrics.contentMaxWidth)
+        .padding(.horizontal, 32)
+    }
+
+    private func backButton(topInset: CGFloat) -> some View {
+        VStack {
+            HStack {
+                InkIconButton(
+                    systemName: "chevron.left",
+                    label: "Back",
+                    tint: AppColors.inkBlue.opacity(0.75),
+                    action: goBackPage
+                )
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, max(topInset + 8, 12))
+            Spacer()
+        }
     }
 
     private func goBackPage() {
@@ -81,6 +149,7 @@ struct OnboardingFlowView: View {
     private func advance(from index: Int) {
         AppHaptics.light()
         if index < pages.count - 1 {
+            highestPageReached = max(highestPageReached, index + 1)
             withAnimation(AppMotion.standardSpring) {
                 pageIndex = index + 1
             }

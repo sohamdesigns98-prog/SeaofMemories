@@ -2,87 +2,38 @@
 //  WanderChoiceView.swift
 //  SeaMemories
 //
-//  How do you want to wander? Time, place, feeling, or surprise.
+//  How do you want to wander? Carousel of Time, Places, Emotion toggles.
 //
 
 import SwiftUI
 
 struct WanderChoiceView: View {
     @Environment(AppState.self) private var appState
+    @State private var selectedIndex: Int = 0
 
     var body: some View {
-        Group {
-            if let mode = appState.selectedWanderMode, mode != .surprise {
-                WanderOptionPickerView(
-                    mode: mode,
-                    options: options(for: mode),
-                    onSelect: { appState.selectWander($0) }
-                )
-            } else {
-                choiceGrid
-            }
-        }
-        .animation(AppMotion.standardSpring, value: appState.selectedWanderMode)
-    }
-
-    // MARK: - Main grid
-
-    private var choiceGrid: some View {
         VStack(spacing: 0) {
-            choiceTopBar
+            topBar
 
-            Text("How do you want to wander?")
+            Text("How do you\nwant to wander?")
                 .font(AppFonts.logo)
                 .foregroundStyle(AppColors.whiteInk)
                 .multilineTextAlignment(.center)
+                .lineSpacing(2)
                 .padding(.top, 16)
                 .padding(.horizontal, 24)
 
-            Spacer(minLength: 24)
+            Spacer(minLength: 20)
 
-            VStack(spacing: 10) {
-                ForEach(WanderMode.allCases) { mode in
-                    wanderCard(for: mode)
-                }
-            }
-            .padding(.horizontal, AppLayout.screenHorizontalPadding)
+            WanderToggleCarousel(selectedIndex: $selectedIndex, onSelect: selectWander)
 
-            Spacer()
+            Spacer(minLength: 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppColors.seaBlue.ignoresSafeArea())
     }
 
-    private func wanderCard(for mode: WanderMode) -> some View {
-        Button {
-            AppHaptics.light()
-            if mode == .surprise {
-                appState.selectWander(.surprise)
-            } else {
-                appState.selectedWanderMode = mode
-            }
-        } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(mode.title)
-                    .font(AppFonts.bodyEmphasis)
-                    .foregroundStyle(AppColors.inkBlue)
-                Text(mode.subtitle)
-                    .font(AppFonts.caption)
-                    .foregroundStyle(AppColors.inkBlue.opacity(0.65))
-                    .tracking(0.2)
-                    .multilineTextAlignment(.leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .background(AppColors.whiteInk)
-            .clipShape(RoundedRectangle(cornerRadius: AppLayout.buttonCornerRadius, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(mode.title). \(mode.subtitle)")
-    }
-
-    private var choiceTopBar: some View {
+    private var topBar: some View {
         HStack {
             InkIconButton(
                 systemName: "chevron.left",
@@ -101,12 +52,9 @@ struct WanderChoiceView: View {
         .padding(.top, 8)
     }
 
-    private func options(for mode: WanderMode) -> [String] {
-        switch mode {
-        case .time:     return WanderOptions.time
-        case .place:    return WanderOptions.place
-        case .feeling:  return WanderOptions.feeling
-        case .surprise: return []
+    private func selectWander(_ toggle: WanderToggle) {
+        withAnimation(AppMotion.standardSpring) {
+            appState.selectWander(toggle.selection)
         }
     }
 }

@@ -2,8 +2,7 @@
 //  HomeSeaView.swift
 //  SeaMemories
 //
-//  An infinite, pannable sea of bottles filtered by wander choice.
-//  Handwritten title, wander subtitle, and bottles to drift through.
+//  Infinite pannable sea of bottles filtered by the bottom wander toggles.
 //
 
 import SwiftUI
@@ -13,46 +12,47 @@ struct HomeSeaView: View {
     @GestureState private var dragOffset: CGSize = .zero
 
     private let viewportPadding: CGFloat = 240
+    private let toggleBarSpacing: CGFloat = 10
 
     var body: some View {
         GeometryReader { proxy in
-            ZStack {
-                AppColors.seaBlue
-                    .ignoresSafeArea()
+            let safeBottom = proxy.safeAreaInsets.bottom
+            let bottomInset = max(safeBottom, 8) + toggleBarSpacing
+            let seaHeight = proxy.size.height
+                - SeaWanderToggleBar.trackHeight
+                - bottomInset
+            let seaSize = CGSize(width: proxy.size.width, height: max(seaHeight, 0))
 
-                if appState.hasFilteredSeaContent {
-                    bottlesLayer(in: proxy.size)
-                } else {
-                    emptyFilterState
-                }
+            VStack(spacing: toggleBarSpacing) {
+                seaContent(in: seaSize)
+                    .frame(width: seaSize.width, height: seaSize.height)
+                    .contentShape(Rectangle())
+                    .gesture(panGesture)
 
-                titleHeader
+                SeaWanderToggleBar(
+                    selection: appState.selectedWanderSelection,
+                    onSelect: { toggle in
+                        withAnimation(AppMotion.standardSpring) {
+                            appState.switchWanderOnSea(toggle.selection)
+                        }
+                    }
+                )
+                .frame(maxWidth: .infinity)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .contentShape(Rectangle())
-            .gesture(panGesture)
+            .background(AppColors.seaBlue.ignoresSafeArea())
+            .padding(.bottom, bottomInset - toggleBarSpacing)
         }
     }
 
-    // MARK: - Title
-
-    private var titleHeader: some View {
-        VStack(spacing: 6) {
-            Text("sea of bottle notes")
-                .font(AppFonts.logo)
-                .foregroundStyle(.white.opacity(0.92))
-                .multilineTextAlignment(.center)
-
-            Text(appState.wanderSeaSubtitle)
-                .font(AppFonts.caption)
-                .foregroundStyle(.white.opacity(0.55))
-                .tracking(0.4)
-
-            Spacer()
+    @ViewBuilder
+    private func seaContent(in size: CGSize) -> some View {
+        if appState.hasFilteredSeaContent {
+            bottlesLayer(in: size)
+                .id(appState.selectedWanderSelection)
+        } else {
+            emptyFilterState
         }
-        .padding(.top, 12)
-        .allowsHitTesting(false)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Empty filter
@@ -63,16 +63,10 @@ struct HomeSeaView: View {
             Text("Nothing has surfaced here yet.")
                 .font(AppFonts.bodyEmphasis)
                 .foregroundStyle(.white.opacity(0.85))
-            Text("Try another way to wander.")
+            Text("Try another toggle below.")
                 .font(AppFonts.caption)
                 .foregroundStyle(.white.opacity(0.55))
                 .tracking(0.3)
-            InkButton(title: "Wander again") {
-                AppHaptics.light()
-                withAnimation(AppMotion.standardSpring) {
-                    appState.resetWanderChoice()
-                }
-            }
             Spacer()
         }
         .padding(.horizontal, 32)
@@ -91,7 +85,8 @@ struct HomeSeaView: View {
         let proceduralBottles = SeaWorld.bottles(
             in: viewport,
             excluding: userOccupiedChunks,
-            memoryPool: memoryPool
+            memoryPool: memoryPool,
+            wanderSelection: appState.selectedWanderSelection
         )
         let userBottles = appState.writtenBottles.filter { bottle in
             viewport.contains(CGPoint(x: bottle.x, y: bottle.y))
@@ -157,7 +152,6 @@ struct HomeSeaView: View {
     // MARK: - Actions
 
     private func handleTap(on bottle: Bottle) {
-        AppHaptics.light()
         withAnimation(AppMotion.standardSpring) {
             appState.selectBottleFromSea(bottle)
         }
@@ -166,7 +160,7 @@ struct HomeSeaView: View {
 
 #Preview {
     let state = AppState()
-    state.selectedWanderSelection = .feeling("calm")
+    state.selectedWanderSelection = .emotion
     return HomeSeaView()
         .environment(state)
 }

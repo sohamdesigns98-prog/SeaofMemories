@@ -2,9 +2,7 @@
 //  BottleFocusView.swift
 //  SeaMemories
 //
-//  Anticipation screen: selected bottle enlarged on the blue sea, with
-//  Open Note and Drop a bottle actions. Opening a note tilts the bottle
-//  and triggers a cork-pop haptic before the reading view appears.
+//  Focused bottle with a line-art halo. Pull down on the bottle to open the note.
 //
 
 import SwiftUI
@@ -12,10 +10,18 @@ import SwiftUI
 struct BottleFocusView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var bobUp: Bool = false
+    @GestureState private var pullTranslation: CGFloat = 0
+
     @State private var hasAppeared: Bool = false
     @State private var openTilt: Double = 0
     @State private var isOpening: Bool = false
+
+    private enum Metrics {
+        static let bottleWidth: CGFloat = 200
+        static let bottleHeight: CGFloat = 400
+        static let openThreshold: CGFloat = 96
+        static let maxPull: CGFloat = 130
+    }
 
     var body: some View {
         ZStack {
@@ -29,7 +35,7 @@ struct BottleFocusView: View {
                 topBar
                 Spacer()
                 if !isOpening {
-                    bottomActions
+                    pullHint
                 }
             }
         }
@@ -39,24 +45,98 @@ struct BottleFocusView: View {
     // MARK: - Bottle stage
 
     private func bottleStage(for bottle: Bottle) -> some View {
-        BottleAssetView(assetName: bottle.assetName)
-            .frame(width: 220, height: 440)
-            .rotationEffect(.degrees(bottle.rotation * 0.4 + openTilt))
-            .offset(y: bobUp && !isOpening ? -10 : (isOpening ? 20 : 10))
-            .scaleEffect(hasAppeared ? 1 : 0.85)
-            .opacity(hasAppeared ? 1 : 0)
-            .accessibilityLabel("Bottle: \(bottle.title)")
-            .accessibilityAddTraits(.isImage)
-            .onAppear(perform: startBobbing)
-            .animation(AppMotion.standardSpring, value: hasAppeared)
-            .animation(reduceMotion ? nil : AppMotion.standardSpring, value: openTilt)
+        let progress = min(1, pullTranslation / Metrics.openThreshold)
+        let baseLineGlow = 1.05 + progress * 0.45
+        let phase = Double(bottle.id.uuid.0) / 255.0
+
+        return Group {
+            if reduceMotion {
+                bottleStageContent(
+                    bottle: bottle,
+                    swim: .init(x: 0, y: 0, rotation: 0),
+                    lineGlowIntensity: baseLineGlow
+                )
+            } else {
+                TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
+                    let time = timeline.date.timeIntervalSinceReferenceDate
+                    let swim = idleSwim(phase: phase, at: time)
+                    let pulse = BottleHaloPulse.multiplier(at: time, phase: phase)
+                    bottleStageContent(
+                        bottle: bottle,
+                        swim: swim,
+                        lineGlowIntensity: baseLineGlow * pulse
+                    )
+                }
+            }
+        }
+        .scaleEffect(hasAppeared ? 1 : 0.85)
+        .opacity(hasAppeared ? 1 : 0)
+        .animation(AppMotion.standardSpring, value: hasAppeared)
+        .animation(reduceMotion ? nil : AppMotion.standardSpring, value: openTilt)
+        .animation(.easeOut(duration: 0.12), value: pullTranslation)
     }
 
-    private func startBobbing() {
-        guard !reduceMotion else { return }
-        withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
-            bobUp = true
+    private func bottleStageContent(
+        bottle: Bottle,
+        swim: OceanSwimMotion.Sample,
+        lineGlowIntensity: CGFloat
+    ) -> some View {
+        BottleAssetView(assetName: bottle.assetName, tint: AppColors.whiteInk)
+            .frame(width: Metrics.bottleWidth, height: Metrics.bottleHeight)
+            .bottleLineArtGlow(intensity: lineGlowIntensity)
+        .rotationEffect(.degrees(bottle.rotation * 0.4 + openTilt + swim.rotation))
+        .offset(x: swim.x, y: bottleVerticalOffset + swim.y)
+        .contentShape(Rectangle())
+        .gesture(pullGesture)
+        .accessibilityLabel("Bottle: \(bottle.title)")
+        .accessibilityHint("Pull down to open the note")
+        .accessibilityAddTraits(.isImage)
+        .accessibilityAction(named: "Open note") {
+            completeOpen()
         }
+    }
+
+    private func idleSwim(phase: Double, at time: TimeInterval) -> OceanSwimMotion.Sample {
+        guard !isOpening, pullTranslation <= 0 else {
+            return .init(x: 0, y: 0, rotation: 0)
+        }
+        return OceanSwimMotion.sample(
+            at: time,
+            phase: phase,
+            verticalScale: 1.15,
+            horizontalScale: 0.55,
+            rotationScale: 0.7
+        )
+    }
+
+    private var bottleVerticalOffset: CGFloat {
+        if isOpening { return 20 }
+        if pullTranslation > 0 { return 10 + pullTranslation }
+        return 0
+    }
+
+    private var pullGesture: some Gesture {
+        DragGesture(minimumDistance: 10)
+            .updating($pullTranslation) { value, state, _ in
+                guard !isOpening else { return }
+                state = min(max(0, value.translation.height), Metrics.maxPull)
+            }
+            .onEnded { value in
+                guard !isOpening else { return }
+                if value.translation.height >= Metrics.openThreshold {
+                    completeOpen()
+                }
+            }
+    }
+
+    private var pullHint: some View {
+        let progress = min(1, pullTranslation / Metrics.openThreshold)
+        return Text("Pull to open")
+            .font(AppFonts.body)
+            .tracking(0.3)
+            .foregroundStyle(AppColors.whiteInk.opacity(0.85 - progress * 0.25))
+            .padding(.bottom, 32)
+            .accessibilityHidden(true)
     }
 
     // MARK: - Chrome
@@ -92,14 +172,6 @@ struct BottleFocusView: View {
         .padding(.top, 8)
     }
 
-    private var bottomActions: some View {
-        VStack(spacing: 10) {
-            InkButton(title: "Open Note", action: handleOpenNote)
-            InkButton(title: "Drop a bottle", action: handleDropBottle)
-        }
-        .padding(.bottom, 24)
-    }
-
     // MARK: - Actions
 
     private func handleBack() {
@@ -116,7 +188,7 @@ struct BottleFocusView: View {
         }
     }
 
-    private func handleOpenNote() {
+    private func completeOpen() {
         guard !isOpening else { return }
         isOpening = true
         appState.beginOpeningNote()
@@ -138,13 +210,6 @@ struct BottleFocusView: View {
             withAnimation(AppMotion.standardSpring) {
                 appState.openNoteFromFocus()
             }
-        }
-    }
-
-    private func handleDropBottle() {
-        AppHaptics.light()
-        withAnimation(AppMotion.standardSpring) {
-            appState.openWriteBottle()
         }
     }
 }

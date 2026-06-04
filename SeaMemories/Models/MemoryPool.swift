@@ -300,19 +300,16 @@ enum MemoryPool {
         )
     ]
 
-    /// Memories matching the user's wander selection. Returns the full pool for
-    /// surprise or when no selection is set.
+    /// Memories matching the user's wander dimension (Time, Places, Emotion).
     static func memories(for selection: WanderSelection?) -> [Memory] {
         guard let selection else { return all }
         switch selection {
-        case .feeling(let feeling):
-            return all.filter { $0.feelingTags.contains(feeling) }
-        case .time(let time):
-            return all.filter { $0.timeTags.contains(time) }
-        case .place(let place):
-            return all.filter { $0.placeTags.contains(place) }
-        case .surprise:
-            return all
+        case .time:
+            return all.filter { !$0.timeTags.isEmpty }
+        case .places:
+            return all.filter { !$0.placeTags.isEmpty }
+        case .emotion:
+            return all.filter { !$0.feelingTags.isEmpty }
         }
     }
 

@@ -2,88 +2,83 @@
 //  Wander.swift
 //  SeaMemories
 //
-//  How the user chooses to enter the sea — by time, place, feeling, or surprise.
+//  How the user enters the sea — illustration names Time, Places, Emotion
+//  are the single source of truth for labels and filtering.
 //
 
+import CoreGraphics
 import Foundation
 
-enum WanderMode: String, CaseIterable, Identifiable {
-    case time
-    case place
-    case feeling
-    case surprise
+/// Carousel toggles; `rawValue` matches asset / imageset names exactly.
+enum WanderToggle: String, CaseIterable, Identifiable {
+    case time = "Time"
+    case places = "Places"
+    case emotion = "Emotion"
 
     var id: String { rawValue }
 
-    var title: String {
-        switch self {
-        case .time:     return "Time"
-        case .place:    return "Place"
-        case .feeling:  return "Feeling"
-        case .surprise: return "Surprise Me"
-        }
-    }
+    var imageName: String { rawValue }
 
-    var subtitle: String {
+    var label: String { rawValue }
+
+    var selection: WanderSelection {
         switch self {
-        case .time:     return "Find notes from a certain kind of moment."
-        case .place:    return "Find notes tied to real places."
-        case .feeling:  return "Find notes by emotion."
-        case .surprise: return "Let the sea choose."
+        case .time:    return .time
+        case .places:  return .places
+        case .emotion: return .emotion
         }
     }
 }
 
 enum WanderSelection: Equatable, Hashable {
-    case time(String)
-    case place(String)
-    case feeling(String)
-    case surprise
+    case time
+    case places
+    case emotion
 
-    var mode: WanderMode {
+    /// Illustration and label name (Time, Places, Emotion).
+    var illustrationName: String {
         switch self {
-        case .time:     return .time
-        case .place:    return .place
-        case .feeling:  return .feeling
-        case .surprise: return .surprise
+        case .time:    return WanderToggle.time.rawValue
+        case .places:  return WanderToggle.places.rawValue
+        case .emotion: return WanderToggle.emotion.rawValue
         }
     }
 
-    /// Short label for the sea subtitle, e.g. "comfort" or "late night".
-    var detailLabel: String {
-        switch self {
-        case .time(let value):     return value
-        case .place(let value):    return value
-        case .feeling(let value):  return value
-        case .surprise:            return "surprise"
-        }
-    }
+    var detailLabel: String { illustrationName }
 
-    /// Full subtitle shown under the sea title.
     var seaSubtitle: String {
+        "wandering · \(illustrationName)"
+    }
+
+    /// Mixed into procedural chunk seeds so each wander mode scatters differently.
+    var seaLayoutSeed: UInt64 {
         switch self {
-        case .surprise:
-            return "surprise current"
-        default:
-            return "wandering by \(mode.rawValue) · \(detailLabel)"
+        case .time:    return 0x74696D655F736561
+        case .places:  return 0x706C616365735F73
+        case .emotion: return 0x656D6F74696F6E5F
+        }
+    }
+
+    /// Default camera offset when switching wander on the home sea.
+    var defaultSeaCameraOffset: CGSize {
+        switch self {
+        case .time:    return .zero
+        case .places:  return CGSize(width: 90, height: -50)
+        case .emotion: return CGSize(width: -70, height: 65)
+        }
+    }
+
+    init?(illustrationName: String) {
+        switch illustrationName {
+        case WanderToggle.time.rawValue:    self = .time
+        case WanderToggle.places.rawValue:  self = .places
+        case WanderToggle.emotion.rawValue: self = .emotion
+        default: return nil
         }
     }
 }
 
 enum WanderOptions {
-    static let time: [String] = [
-        "now", "late night", "rainy day", "first time", "years ago"
-    ]
-
-    static let place: [String] = [
-        "near me", "somewhere familiar", "somewhere far",
-        "a place people miss", "open sea"
-    ]
-
-    static let feeling: [String] = [
-        "comfort", "wonder", "nostalgia", "calm", "bittersweet", "strange"
-    ]
-
     static let writePlaces: [String] = [
         "somewhere nearby", "open sea", "library steps", "bus stop", "old street"
     ]

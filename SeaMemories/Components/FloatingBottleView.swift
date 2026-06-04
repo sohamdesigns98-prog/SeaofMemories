@@ -2,9 +2,7 @@
 //  FloatingBottleView.swift
 //  SeaMemories
 //
-//  A bottle illustration positioned in the sea with a very subtle, looping
-//  bobbing animation (max 4pt). Each bottle uses a phase offset so the
-//  scatter feels alive but not synchronised.
+//  A bottle drifting in the sea. Press to wiggle with haptic feedback.
 //
 
 import SwiftUI
@@ -13,49 +11,90 @@ struct FloatingBottleView: View {
     let bottle: Bottle
     /// Absolute center position within the parent container.
     let position: CGPoint
-    /// 0...1 phase used to vary the bob delay across bottles.
+    /// 0...1 phase used to vary swim timing across bottles.
     let phase: Double
     let onTap: () -> Void
 
-    /// Slightly larger base size so bottles read clearly while still leaving
-    /// breathing room between them. Per-bottle `scale` shrinks/grows from here.
     private let baseWidth: CGFloat = 76
     private let baseHeight: CGFloat = 162
-    private let bobAmplitude: CGFloat = 4
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var bobUp = false
+    @State private var wiggleRotation: Double = 0
+    @State private var isTouching = false
 
     var body: some View {
-        Button(action: onTap) {
-            BottleAssetView(assetName: bottle.assetName)
-                .frame(
-                    width: baseWidth * bottle.scale,
-                    height: baseHeight * bottle.scale
-                )
-                .rotationEffect(.degrees(bottle.rotation))
-                .offset(y: bobUp ? -bobAmplitude : bobAmplitude)
+        Group {
+            if reduceMotion {
+                bottleVisual(swim: .init(x: 0, y: 0, rotation: 0))
+            } else {
+                TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
+                    let swim = OceanSwimMotion.sample(
+                        at: timeline.date.timeIntervalSinceReferenceDate,
+                        phase: phase,
+                        verticalScale: 0.85,
+                        horizontalScale: 0.9,
+                        rotationScale: 0.85
+                    )
+                    bottleVisual(swim: isTouching ? .init(x: 0, y: 0, rotation: 0) : swim)
+                }
+            }
         }
-        .buttonStyle(.plain)
         .position(position)
-        .accessibilityLabel("Bottle note: \(bottle.title)")
-        .accessibilityAddTraits(.isButton)
-        .onAppear(perform: startBobbing)
     }
 
-    private func startBobbing() {
-        guard !reduceMotion else {
-            bobUp = false
-            return
+    @ViewBuilder
+    private func bottleVisual(swim: OceanSwimMotion.Sample) -> some View {
+        BottleAssetView(assetName: bottle.assetName)
+            .frame(
+                width: baseWidth * bottle.scale,
+                height: baseHeight * bottle.scale
+            )
+            .rotationEffect(.degrees(bottle.rotation + wiggleRotation + swim.rotation))
+            .offset(x: swim.x, y: swim.y)
+            .contentShape(Rectangle())
+            .onLongPressGesture(
+                minimumDuration: 0,
+                maximumDistance: 28,
+                pressing: { pressing in
+                    if pressing {
+                        beginTouch()
+                    } else {
+                        isTouching = false
+                    }
+                },
+                perform: {
+                    onTap()
+                }
+            )
+            .accessibilityLabel("Bottle note: \(bottle.title)")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Press to select")
+    }
+
+    private func beginTouch() {
+        guard !isTouching else { return }
+        isTouching = true
+        AppHaptics.bottleTap()
+        playWiggle()
+    }
+
+    private func playWiggle() {
+        guard !reduceMotion else { return }
+
+        withAnimation(.easeInOut(duration: 0.07)) {
+            wiggleRotation = 11
         }
-        let duration = 2.6 + phase * 1.0
-        let delay = phase * 1.6
-        withAnimation(
-            .easeInOut(duration: duration)
-                .repeatForever(autoreverses: true)
-                .delay(delay)
-        ) {
-            bobUp = true
+        withAnimation(.easeInOut(duration: 0.09).delay(0.07)) {
+            wiggleRotation = -9
+        }
+        withAnimation(.easeInOut(duration: 0.08).delay(0.16)) {
+            wiggleRotation = 7
+        }
+        withAnimation(.easeInOut(duration: 0.1).delay(0.24)) {
+            wiggleRotation = -4
+        }
+        withAnimation(.easeInOut(duration: 0.12).delay(0.34)) {
+            wiggleRotation = 0
         }
     }
 }

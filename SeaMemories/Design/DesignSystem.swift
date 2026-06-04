@@ -196,7 +196,14 @@ enum AppHaptics {
 
     static func lightTap() { light() }
 
-    static func bottleTap() { light() }
+    static func bottleTap() {
+        #if canImport(UIKit) && !os(visionOS)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred(intensity: 0.72)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.55)
+        }
+        #endif
+    }
 
     static func corkPop() {
         #if canImport(UIKit) && !os(visionOS)

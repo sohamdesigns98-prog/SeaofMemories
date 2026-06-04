@@ -82,7 +82,8 @@ enum SeaWorld {
     static func bottles(
         in viewport: CGRect,
         excluding excludedChunks: Set<ChunkID> = [],
-        memoryPool: [Memory] = MemoryPool.all
+        memoryPool: [Memory] = MemoryPool.all,
+        wanderSelection: WanderSelection? = nil
     ) -> [Bottle] {
         guard !memoryPool.isEmpty else { return [] }
         let chunks = visibleChunks(for: viewport)
@@ -90,7 +91,12 @@ enum SeaWorld {
         result.reserveCapacity(chunks.count)
         for chunk in chunks {
             if excludedChunks.contains(chunk) { continue }
-            if let bottle = bottle(forChunk: chunk.cx, chunk.cy, memoryPool: memoryPool) {
+            if let bottle = bottle(
+                forChunk: chunk.cx,
+                chunk.cy,
+                memoryPool: memoryPool,
+                wanderSelection: wanderSelection
+            ) {
                 result.append(bottle)
             }
         }
@@ -102,13 +108,14 @@ enum SeaWorld {
     static func bottle(
         forChunk cx: Int,
         _ cy: Int,
-        memoryPool: [Memory] = MemoryPool.all
+        memoryPool: [Memory] = MemoryPool.all,
+        wanderSelection: WanderSelection? = nil
     ) -> Bottle? {
         guard !memoryPool.isEmpty else { return nil }
-        var rng = SeededGenerator(seed: chunkSeed(cx, cy))
+        let layout = wanderLayout(for: wanderSelection)
+        var rng = SeededGenerator(seed: chunkSeed(cx, cy, layoutSeed: layout.seed))
 
-        // Deterministic "is this chunk empty?" check, consuming one rng draw.
-        if Double(rng.next() % 1000) / 1000.0 < emptyChunkProbability {
+        if Double(rng.next() % 1000) / 1000.0 < layout.emptyProbability {
             return nil
         }
 
@@ -116,20 +123,21 @@ enum SeaWorld {
         let assetIndex = 1 + Int(rng.next() % 9)
         let assetName = String(format: "bottle_%02d", assetIndex)
 
-        // Jitter is uniform in [-jitterX, +jitterX] × [-jitterY, +jitterY].
-        let jx = (CGFloat(rng.next() % 200) / 100.0 - 1.0) * jitterX
-        let jy = (CGFloat(rng.next() % 200) / 100.0 - 1.0) * jitterY
+        let jx = (CGFloat(rng.next() % 200) / 100.0 - 1.0) * jitterX * layout.jitterXScale
+        let jy = (CGFloat(rng.next() % 200) / 100.0 - 1.0) * jitterY * layout.jitterYScale
 
         let center = chunkCenter(cx: cx, cy: cy)
         let worldX = center.x + jx
         let worldY = center.y + jy
 
-        let rotationSteps = UInt64(maxRotation * 20) + 1                  // tenths
-        let rotation = Double(Int(rng.next() % rotationSteps)) / 10.0 - maxRotation
-        let scaleSteps = UInt64((scaleRange.upperBound - scaleRange.lowerBound) * 100) + 1
-        let scale = scaleRange.lowerBound + CGFloat(rng.next() % scaleSteps) / 100.0
+        let rotationSteps = UInt64(layout.maxRotation * 20) + 1
+        let rotation =
+            Double(Int(rng.next() % rotationSteps)) / 10.0 - layout.maxRotation
+            + layout.rotationBias
+        let scaleSteps = UInt64((layout.scaleRange.upperBound - layout.scaleRange.lowerBound) * 100) + 1
+        let scale = layout.scaleRange.lowerBound + CGFloat(rng.next() % scaleSteps) / 100.0
 
-        let id = deterministicUUID(cx: cx, cy: cy, index: 0)
+        let id = deterministicUUID(cx: cx, cy: cy, wanderSeed: layout.seed)
 
         return Bottle(
             id: id,
@@ -186,26 +194,83 @@ enum SeaWorld {
         return result
     }
 
-    private static func chunkSeed(_ cx: Int, _ cy: Int) -> UInt64 {
+    private struct WanderLayoutProfile {
+        let seed: UInt64
+        let maxRotation: Double
+        let rotationBias: Double
+        let jitterXScale: CGFloat
+        let jitterYScale: CGFloat
+        let scaleRange: ClosedRange<CGFloat>
+        let emptyProbability: Double
+    }
+
+    private static func wanderLayout(for selection: WanderSelection?) -> WanderLayoutProfile {
+        guard let selection else {
+            return WanderLayoutProfile(
+                seed: 0,
+                maxRotation: maxRotation,
+                rotationBias: 0,
+                jitterXScale: 1,
+                jitterYScale: 1,
+                scaleRange: scaleRange,
+                emptyProbability: emptyChunkProbability
+            )
+        }
+        switch selection {
+        case .time:
+            return WanderLayoutProfile(
+                seed: selection.seaLayoutSeed,
+                maxRotation: 8,
+                rotationBias: 0,
+                jitterXScale: 1,
+                jitterYScale: 1,
+                scaleRange: 0.92...1.04,
+                emptyProbability: 0.08
+            )
+        case .places:
+            return WanderLayoutProfile(
+                seed: selection.seaLayoutSeed,
+                maxRotation: 16,
+                rotationBias: 14,
+                jitterXScale: 1.38,
+                jitterYScale: 0.82,
+                scaleRange: 0.88...1.02,
+                emptyProbability: 0.06
+            )
+        case .emotion:
+            return WanderLayoutProfile(
+                seed: selection.seaLayoutSeed,
+                maxRotation: 24,
+                rotationBias: -12,
+                jitterXScale: 0.88,
+                jitterYScale: 1.28,
+                scaleRange: 0.90...1.08,
+                emptyProbability: 0.09
+            )
+        }
+    }
+
+    private static func chunkSeed(_ cx: Int, _ cy: Int, layoutSeed: UInt64 = 0) -> UInt64 {
         let cxU = UInt64(bitPattern: Int64(cx))
         let cyU = UInt64(bitPattern: Int64(cy))
         var h = cxU &* 0x9E3779B97F4A7C15
         h = (h ^ (cyU &* 0xBF58476D1CE4E5B9)) &* 0x94D049BB133111EB
+        h ^= layoutSeed
         h ^= (h >> 27)
         return h
     }
 
     /// Stable UUID derived from chunk coordinates so a bottle keeps the same
     /// identity even after it leaves and re-enters the viewport.
-    private static func deterministicUUID(cx: Int, cy: Int, index: Int) -> UUID {
+    private static func deterministicUUID(cx: Int, cy: Int, wanderSeed: UInt64 = 0) -> UUID {
         let cx32 = Int32(truncatingIfNeeded: cx)
         let cy32 = Int32(truncatingIfNeeded: cy)
-        let i32 = Int32(truncatingIfNeeded: index)
+        let seed32 = Int32(truncatingIfNeeded: Int(wanderSeed & 0xFFFF_FFFF))
 
         var bytes = [UInt8](repeating: 0, count: 16)
         withUnsafeBytes(of: cx32) { bytes.replaceSubrange(0..<4, with: $0) }
         withUnsafeBytes(of: cy32) { bytes.replaceSubrange(4..<8, with: $0) }
-        withUnsafeBytes(of: i32)  { bytes.replaceSubrange(8..<12, with: $0) }
+        withUnsafeBytes(of: seed32) { bytes.replaceSubrange(8..<12, with: $0) }
 
         // Stamp UUID v4 / variant bits so the value is well-formed.
         bytes[6] = (bytes[6] & 0x0F) | 0x40
