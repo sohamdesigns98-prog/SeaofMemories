@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4249B3F42FD257570084FC44 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 4249B3F32FD257570084FC44 /* FirebaseStorage */; };
+		4249B3F62FD257570084FC44 /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		89CC32342FC5358900A7AF91 /* SeaMemories.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SeaMemories.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +28,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4249B3F62FD257570084FC44 /* FirebaseStorageCombine-Community in Frameworks */,
+				4249B3F42FD257570084FC44 /* FirebaseStorage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +72,8 @@
 			);
 			name = SeaMemories;
 			packageProductDependencies = (
+				4249B3F32FD257570084FC44 /* FirebaseStorage */,
+				4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */,
 			);
 			productName = SeaMemories;
 			productReference = 89CC32342FC5358900A7AF91 /* SeaMemories.app */;
@@ -94,6 +103,9 @@
 			);
 			mainGroup = 89CC322B2FC5358900A7AF91;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 89CC32352FC5358900A7AF91 /* Products */;
 			projectDirPath = "";
@@ -253,7 +265,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 637NWV7JG2;
+				DEVELOPMENT_TEAM = B8Z9GX8599;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIAppFonts = "GeistMono-Regular.ttf GeistMono-Medium.ttf GeistMono-SemiBold.ttf GeistMono-Bold.ttf publico-text-roman.otf";
@@ -267,7 +279,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.SeaMemories.crazy;
+				PRODUCT_BUNDLE_IDENTIFIER = com.;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -286,7 +298,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 637NWV7JG2;
+				DEVELOPMENT_TEAM = B8Z9GX8599;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIAppFonts = "GeistMono-Regular.ttf GeistMono-Medium.ttf GeistMono-SemiBold.ttf GeistMono-Bold.ttf publico-text-roman.otf";
@@ -300,7 +312,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.SeaMemories.crazy;
+				PRODUCT_BUNDLE_IDENTIFIER = com.;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -334,6 +346,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.14.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4249B3F32FD257570084FC44 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+		4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseStorageCombine-Community";
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 89CC322C2FC5358900A7AF91 /* Project object */;
 }
