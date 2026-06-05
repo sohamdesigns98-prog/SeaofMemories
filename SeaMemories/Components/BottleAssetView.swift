@@ -4,7 +4,7 @@
 //
 //  Renders a single hand-drawn bottle illustration from Assets.xcassets,
 //  template-rendered so it can be tinted by the design system (cream white
-//  on the blue sea by default).
+//  on the blue sea by default). This
 //
 
 import SwiftUI
