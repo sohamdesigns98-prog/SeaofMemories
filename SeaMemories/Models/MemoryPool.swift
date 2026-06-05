@@ -18,8 +18,16 @@ struct Memory: Equatable {
     let feelingTags: [String]
 }
 
+@Observable
+final class MemoryStore
+{
+    var memories: [Memory] = []
+    
+//    memories = FirestoreManager.fetchBottlesIntoMemories()
+}
+
 enum MemoryPool {
-    static let all: [Memory] = [
+    static var all: [Memory] = [
         mem(
             "The Ferry Home",
             """
@@ -315,7 +323,7 @@ enum MemoryPool {
 
     // MARK: - Private
 
-    private static func mem(
+    static func mem(
         _ title: String,
         _ body: String,
         tag: String,
