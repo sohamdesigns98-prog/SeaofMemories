@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		4249B3F42FD257570084FC44 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 4249B3F32FD257570084FC44 /* FirebaseStorage */; };
 		4249B3F62FD257570084FC44 /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */; };
+		42FE0E1E2FD2962900A9A6D2 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */; };
+		42FE0E202FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,17 +31,27 @@
 			buildActionMask = 2147483647;
 			files = (
 				4249B3F62FD257570084FC44 /* FirebaseStorageCombine-Community in Frameworks */,
+				42FE0E202FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */,
 				4249B3F42FD257570084FC44 /* FirebaseStorage in Frameworks */,
+				42FE0E1E2FD2962900A9A6D2 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		42FE0E1C2FD2962900A9A6D2 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		89CC322B2FC5358900A7AF91 = {
 			isa = PBXGroup;
 			children = (
 				89CC32362FC5358900A7AF91 /* SeaMemories */,
+				42FE0E1C2FD2962900A9A6D2 /* Frameworks */,
 				89CC32352FC5358900A7AF91 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -74,6 +86,8 @@
 			packageProductDependencies = (
 				4249B3F32FD257570084FC44 /* FirebaseStorage */,
 				4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */,
+				42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */,
+				42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */,
 			);
 			productName = SeaMemories;
 			productReference = 89CC32342FC5358900A7AF91 /* SeaMemories.app */;
@@ -279,7 +293,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.;
+				PRODUCT_BUNDLE_IDENTIFIER = com.broadwaybandits.W3DemoA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -312,7 +326,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.;
+				PRODUCT_BUNDLE_IDENTIFIER = com.broadwaybandits.W3DemoA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -368,6 +382,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = "FirebaseStorageCombine-Community";
+		};
+		42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseFirestoreCombine-Community";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

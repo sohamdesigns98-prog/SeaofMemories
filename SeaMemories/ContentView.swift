@@ -8,6 +8,7 @@
 import SwiftUI
 import FirebaseCore
 
+//initialize Firebase
 class AppDelegate: NSObject, UIApplicationDelegate {
   func application(_ application: UIApplication,
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
@@ -20,6 +21,12 @@ struct ContentView: View {
     @State private var appState = AppState()
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
+
+    init()
+    {
+        FirebaseApp.configure()
+
+    }
 
     var body: some View {
         RootView()
