@@ -30,7 +30,7 @@ struct MainShellView: View {
                 WriteBottleView()
                     .transition(.opacity)
             case .shore:
-                ShoreView()
+                TidepoolView()
                     .transition(.opacity)
             }
         }

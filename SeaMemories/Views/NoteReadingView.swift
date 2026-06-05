@@ -119,7 +119,20 @@ struct NoteReadingView: View {
                     .tracking(0.4)
                     .foregroundStyle(AppColors.inkBlue.opacity(0.65))
                     .transition(.opacity)
-                    .padding(.trailing, 8)
+            }
+            if appState.noteOrigin != .shore {
+                Button(action: handleOpenTidepool) {
+                    HStack(spacing: 4) {
+                        Text("Tidepool")
+                        Text("→")
+                    }
+                    .font(AppFonts.body)
+                    .foregroundStyle(AppColors.inkBlue.opacity(0.85))
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 4)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open tidepool")
             }
         }
         .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
@@ -173,6 +186,13 @@ struct NoteReadingView: View {
         AppHaptics.light()
         withAnimation(AppMotion.standardSpring) {
             appState.goBack()
+        }
+    }
+
+    private func handleOpenTidepool() {
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            appState.openShore()
         }
     }
 

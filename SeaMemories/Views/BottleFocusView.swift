@@ -187,7 +187,7 @@ struct BottleFocusView: View {
 
             Button(action: handleOpenShore) {
                 HStack(spacing: 4) {
-                    Text("Shore")
+                    Text("Tidepool")
                     Text("→")
                 }
                 .font(AppFonts.body)
@@ -196,7 +196,7 @@ struct BottleFocusView: View {
                 .padding(.horizontal, 4)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Open shore")
+            .accessibilityLabel("Open tidepool")
         }
         .padding(.horizontal, AppLayout.screenHorizontalPadding)
         .padding(.top, 8)

@@ -161,9 +161,10 @@ final class AppState {
     }
 
     func openShore() {
-        if screenStack.last == .bottleFocus {
+        switch screenStack.last {
+        case .bottleFocus?, .noteReading?:
             pushScreen(.shore)
-        } else {
+        default:
             screenStack = [.home, .bottleFocus, .shore]
         }
     }
