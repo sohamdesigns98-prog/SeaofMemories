@@ -15,11 +15,16 @@ struct DebugMenu: View
         {
             Button("sample add dummy data to Firestore")
             {
-                //add function to call on Firestore
                 Task
                 {
                     await FirestoreManager.addBottle()
-                    
+                }
+            }
+            Button("addSampleDataA()")
+            {
+                Task
+                {
+                    await FirestoreManager.addSampleDataA()
                 }
             }
         }
