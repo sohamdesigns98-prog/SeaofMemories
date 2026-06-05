@@ -111,7 +111,7 @@ struct InkIconButton: View {
             VStack(spacing: 10) {
                 InkButton(title: "Enter the sea", isFullWidth: true) {}
                     .frame(maxWidth: 260)
-                InkButton(title: "Open Note") {}
+                InkButton(title: "Open note") {}
             }
             .padding(.horizontal, 32)
         }

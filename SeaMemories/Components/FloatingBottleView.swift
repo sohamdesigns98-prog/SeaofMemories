@@ -2,10 +2,17 @@
 //  FloatingBottleView.swift
 //  SeaMemories
 //
-//  A bottle drifting in the sea. Press to wiggle with haptic feedback.
+//  A bottle drifting in the sea. Tap to select; long-press to open.
 //
 
 import SwiftUI
+
+enum FloatingBottleMetrics {
+    static let baseWidth: CGFloat = 76
+    static let baseHeight: CGFloat = 162
+    static let selectedScale: CGFloat = 1.08
+    static let focusGrowScale: CGFloat = 1.14
+}
 
 struct FloatingBottleView: View {
     let bottle: Bottle
@@ -13,14 +20,26 @@ struct FloatingBottleView: View {
     let position: CGPoint
     /// 0...1 phase used to vary swim timing across bottles.
     let phase: Double
-    let onTap: () -> Void
+    var isSelected: Bool = false
+    var isHolding: Bool = false
+    var holdGlowIntensity: CGFloat = 0
+    let onSelect: () -> Void
+    let onHoldBegan: () -> Void
+    let onHoldProgress: (CGFloat) -> Void
+    let onHoldEnded: () -> Void
+    let onOpen: () -> Void
+    var longPressDuration: Double = 0.65
 
-    private let baseWidth: CGFloat = 76
-    private let baseHeight: CGFloat = 162
+    private let baseWidth = FloatingBottleMetrics.baseWidth
+    private let baseHeight = FloatingBottleMetrics.baseHeight
+
+    private var frameWidth: CGFloat { baseWidth * bottle.scale }
+    private var frameHeight: CGFloat { baseHeight * bottle.scale }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var wiggleRotation: Double = 0
-    @State private var isTouching = false
+    @State private var isPressing = false
+    @State private var holdProgressTask: Task<Void, Never>?
 
     var body: some View {
         Group {
@@ -35,47 +54,85 @@ struct FloatingBottleView: View {
                         horizontalScale: 0.9,
                         rotationScale: 0.85
                     )
-                    bottleVisual(swim: isTouching ? .init(x: 0, y: 0, rotation: 0) : swim)
+                    bottleVisual(swim: isPressing ? .init(x: 0, y: 0, rotation: 0) : swim)
                 }
             }
         }
         .position(position)
+        .onDisappear {
+            holdProgressTask?.cancel()
+        }
     }
 
     @ViewBuilder
     private func bottleVisual(swim: OceanSwimMotion.Sample) -> some View {
         BottleAssetView(assetName: bottle.assetName)
-            .frame(
-                width: baseWidth * bottle.scale,
-                height: baseHeight * bottle.scale
-            )
+            .frame(width: frameWidth, height: frameHeight)
+            .bottleLineArtGlow(intensity: holdGlowIntensity)
             .rotationEffect(.degrees(bottle.rotation + wiggleRotation + swim.rotation))
             .offset(x: swim.x, y: swim.y)
             .contentShape(Rectangle())
+            .onTapGesture {
+                if !isSelected {
+                    onSelect()
+                }
+            }
             .onLongPressGesture(
-                minimumDuration: 0,
+                minimumDuration: longPressDuration,
                 maximumDistance: 28,
                 pressing: { pressing in
                     if pressing {
-                        beginTouch()
+                        beginPress()
                     } else {
-                        isTouching = false
+                        endPress(cancelled: true)
                     }
                 },
                 perform: {
-                    onTap()
+                    endPress(cancelled: false)
+                    onOpen()
                 }
             )
             .accessibilityLabel("Bottle note: \(bottle.title)")
             .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Press to select")
+            .accessibilityHint(isSelected ? "Long press to open" : "Tap to select")
     }
 
-    private func beginTouch() {
-        guard !isTouching else { return }
-        isTouching = true
+    private func beginPress() {
+        guard !isPressing else { return }
+        isPressing = true
+        if !isSelected {
+            onSelect()
+        }
+        onHoldBegan()
         AppHaptics.bottleTap()
         playWiggle()
+        startHoldProgressTracking()
+    }
+
+    private func endPress(cancelled: Bool) {
+        isPressing = false
+        holdProgressTask?.cancel()
+        holdProgressTask = nil
+        if cancelled {
+            onHoldEnded()
+        }
+    }
+
+    private func startHoldProgressTracking() {
+        holdProgressTask?.cancel()
+        let duration = longPressDuration
+        holdProgressTask = Task { @MainActor in
+            let start = ContinuousClock.now
+            while !Task.isCancelled {
+                let elapsed = start.duration(to: .now)
+                let seconds = Double(elapsed.components.seconds)
+                    + Double(elapsed.components.attoseconds) / 1e18
+                let progress = min(1, CGFloat(seconds / duration))
+                onHoldProgress(progress)
+                if progress >= 1 { break }
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+        }
     }
 
     private func playWiggle() {
@@ -112,7 +169,12 @@ struct FloatingBottleView: View {
                         y: proxy.size.height / 2 + bottle.y
                     ),
                     phase: Double(bottle.id.uuid.0) / 255.0,
-                    onTap: {}
+                    isSelected: index == 0,
+                    onSelect: {},
+                    onHoldBegan: {},
+                    onHoldProgress: { _ in },
+                    onHoldEnded: {},
+                    onOpen: {}
                 )
                 .id(index)
             }

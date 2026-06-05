@@ -115,6 +115,13 @@ final class AppState {
 
     // MARK: - Navigation
 
+    /// Prepares note reading for a bottle opened from the sea canvas overlay.
+    func prepareSeaBottleSession(_ bottle: Bottle) {
+        selectedBottle = bottle
+        noteOrigin = .home
+    }
+
+    /// Legacy path — pushes bottle focus onto the navigation stack (e.g. shore).
     func selectBottleFromSea(_ bottle: Bottle) {
         selectedBottle = bottle
         noteOrigin = .home
@@ -123,7 +130,11 @@ final class AppState {
 
     func openNoteFromFocus() {
         isOpeningNote = false
-        screenStack = [.home, .bottleFocus, .noteReading]
+        if screenStack.last == .home {
+            screenStack = [.home, .noteReading]
+        } else {
+            screenStack.append(.noteReading)
+        }
     }
 
     func beginOpeningNote() {
@@ -170,6 +181,9 @@ final class AppState {
         guard screenStack.count > 1 else { return }
         screenStack.removeLast()
         isOpeningNote = false
+        if currentScreen == .home {
+            selectedBottle = nil
+        }
     }
 
     func goHome() {
@@ -184,6 +198,7 @@ final class AppState {
     private func resetToHome() {
         screenStack = [.home]
         isOpeningNote = false
+        selectedBottle = nil
     }
 
     private func pushScreen(_ screen: AppScreen) {

@@ -7,21 +7,37 @@
 
 import SwiftUI
 
+enum BottleFocusPresentation {
+    /// Pull down to open; full chrome.
+    case interactive
+    /// Sea long-press ritual: grow bottle, halo, auto-open note.
+    case seaRitual
+}
+
 struct BottleFocusView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @GestureState private var pullTranslation: CGFloat = 0
 
+    var presentation: BottleFocusPresentation = .interactive
+    /// When presented as a sea overlay, dismiss without resetting navigation stack.
+    var onDismiss: (() -> Void)? = nil
+
     @State private var hasAppeared: Bool = false
+    @State private var focusGrow: CGFloat = 0.94
     @State private var openTilt: Double = 0
     @State private var isOpening: Bool = false
+    @State private var ritualStarted: Bool = false
 
     private enum Metrics {
         static let bottleWidth: CGFloat = 200
         static let bottleHeight: CGFloat = 400
+        static let seaRitualGrow: CGFloat = 1.06
         static let openThreshold: CGFloat = 96
         static let maxPull: CGFloat = 130
     }
+
+    private var isSeaRitual: Bool { presentation == .seaRitual }
 
     var body: some View {
         ZStack {
@@ -31,22 +47,29 @@ struct BottleFocusView: View {
                 bottleStage(for: bottle)
             }
 
-            VStack {
-                topBar
-                Spacer()
-                if !isOpening {
-                    pullHint
+            if !isSeaRitual {
+                VStack {
+                    topBar
+                    Spacer()
+                    if !isOpening {
+                        pullHint
+                    }
                 }
             }
         }
-        .onAppear { hasAppeared = true }
+        .onAppear {
+            hasAppeared = true
+            if isSeaRitual {
+                beginSeaRitual()
+            }
+        }
     }
 
     // MARK: - Bottle stage
 
     private func bottleStage(for bottle: Bottle) -> some View {
         let progress = min(1, pullTranslation / Metrics.openThreshold)
-        let baseLineGlow = 1.05 + progress * 0.45
+        let baseLineGlow = isSeaRitual ? 1.12 : (1.05 + progress * 0.45)
         let phase = Double(bottle.id.uuid.0) / 255.0
 
         return Group {
@@ -69,30 +92,37 @@ struct BottleFocusView: View {
                 }
             }
         }
-        .scaleEffect(hasAppeared ? 1 : 0.85)
+        .scaleEffect(isSeaRitual ? focusGrow : (hasAppeared ? 1 : 0.85))
         .opacity(hasAppeared ? 1 : 0)
         .animation(AppMotion.standardSpring, value: hasAppeared)
+        .animation(AppMotion.bottleOpen, value: focusGrow)
         .animation(reduceMotion ? nil : AppMotion.standardSpring, value: openTilt)
         .animation(.easeOut(duration: 0.12), value: pullTranslation)
     }
 
+    @ViewBuilder
     private func bottleStageContent(
         bottle: Bottle,
         swim: OceanSwimMotion.Sample,
         lineGlowIntensity: CGFloat
     ) -> some View {
-        BottleAssetView(assetName: bottle.assetName, tint: AppColors.whiteInk)
+        let bottleView = BottleAssetView(assetName: bottle.assetName, tint: AppColors.whiteInk)
             .frame(width: Metrics.bottleWidth, height: Metrics.bottleHeight)
             .bottleLineArtGlow(intensity: lineGlowIntensity)
-        .rotationEffect(.degrees(bottle.rotation * 0.4 + openTilt + swim.rotation))
-        .offset(x: swim.x, y: bottleVerticalOffset + swim.y)
-        .contentShape(Rectangle())
-        .gesture(pullGesture)
-        .accessibilityLabel("Bottle: \(bottle.title)")
-        .accessibilityHint("Pull down to open the note")
-        .accessibilityAddTraits(.isImage)
-        .accessibilityAction(named: "Open note") {
-            completeOpen()
+            .rotationEffect(.degrees(bottle.rotation * 0.4 + openTilt + swim.rotation))
+            .offset(x: swim.x, y: bottleVerticalOffset + swim.y)
+            .contentShape(Rectangle())
+            .accessibilityLabel("Bottle: \(bottle.title)")
+            .accessibilityHint(isSeaRitual ? "Opening note" : "Pull down to open the note")
+            .accessibilityAddTraits(.isImage)
+            .accessibilityAction(named: "Open note") {
+                completeOpen()
+            }
+
+        if isSeaRitual {
+            bottleView
+        } else {
+            bottleView.gesture(pullGesture)
         }
     }
 
@@ -144,7 +174,7 @@ struct BottleFocusView: View {
     private var topBar: some View {
         HStack {
             Button(action: handleBack) {
-                Text("← back to sea")
+                Text("← Back to sea")
                     .font(AppFonts.body)
                     .foregroundStyle(.white.opacity(0.85))
                     .padding(.vertical, 8)
@@ -157,7 +187,7 @@ struct BottleFocusView: View {
 
             Button(action: handleOpenShore) {
                 HStack(spacing: 4) {
-                    Text("shore")
+                    Text("Shore")
                     Text("→")
                 }
                 .font(AppFonts.body)
@@ -177,7 +207,11 @@ struct BottleFocusView: View {
     private func handleBack() {
         AppHaptics.light()
         withAnimation(AppMotion.standardSpring) {
-            appState.goHome()
+            if let onDismiss {
+                onDismiss()
+            } else {
+                appState.goHome()
+            }
         }
     }
 
@@ -185,6 +219,25 @@ struct BottleFocusView: View {
         AppHaptics.light()
         withAnimation(AppMotion.standardSpring) {
             appState.openShore()
+        }
+    }
+
+    private func beginSeaRitual() {
+        guard !ritualStarted else { return }
+        ritualStarted = true
+
+        withAnimation(AppMotion.bottleOpen) {
+            focusGrow = Metrics.seaRitualGrow
+        }
+
+        guard !reduceMotion else {
+            completeOpen()
+            return
+        }
+
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(520))
+            completeOpen()
         }
     }
 

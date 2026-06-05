@@ -49,7 +49,7 @@ struct OnboardingFlowView: View {
             body: """
             Write anything. A moment, a place, a feeling you couldn't hold alone. Leave it for whoever needs it.
             """,
-            button: "Start Wondering"
+            button: "Start wondering"
         )
     ]
 

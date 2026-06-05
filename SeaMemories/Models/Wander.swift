@@ -50,6 +50,15 @@ enum WanderSelection: Equatable, Hashable {
         "wandering · \(illustrationName)"
     }
 
+    /// Short toast when switching wander on the home sea.
+    var wanderingBasedOnMessage: String {
+        switch self {
+        case .time:    return "wandering based on time"
+        case .places:  return "wandering based on place"
+        case .emotion: return "wandering based on emotion"
+        }
+    }
+
     /// Mixed into procedural chunk seeds so each wander mode scatters differently.
     var seaLayoutSeed: UInt64 {
         switch self {

@@ -2,158 +2,150 @@
 //  HomeSeaView.swift
 //  SeaMemories
 //
-//  Infinite pannable sea of bottles filtered by the bottom wander toggles.
+//  Home screen shell: wander toggles on top, sea canvas, add-bottle control below.
 //
 
 import SwiftUI
 
 struct HomeSeaView: View {
     @Environment(AppState.self) private var appState
-    @GestureState private var dragOffset: CGSize = .zero
 
-    private let viewportPadding: CGFloat = 240
-    private let toggleBarSpacing: CGFloat = 10
+    private let chromeSpacing: CGFloat = 10
+    private let toggleTopExtraPadding: CGFloat = 12
+    private let toggleBarHideDelay: Duration = .seconds(3.5)
+
+    @State private var isToggleBarVisible = true
+    @State private var isSeaFocused = false
+    @State private var wanderToastMessage: String?
+    @State private var toggleBarRevealTask: Task<Void, Never>?
+    @State private var wanderToastTask: Task<Void, Never>?
 
     var body: some View {
         GeometryReader { proxy in
+            let safeTop = proxy.safeAreaInsets.top
             let safeBottom = proxy.safeAreaInsets.bottom
-            let bottomInset = max(safeBottom, 8) + toggleBarSpacing
-            let seaHeight = proxy.size.height
-                - SeaWanderToggleBar.trackHeight
-                - bottomInset
+            let topInset = max(safeTop, 8) + chromeSpacing + toggleTopExtraPadding
+            let bottomInset = max(safeBottom, 8) + chromeSpacing
+
+            let topChromeHeight =
+                topInset
+                + SeaWanderToggleBar.trackHeight
+                + chromeSpacing
+            let bottomChromeHeight =
+                SeaAddBottleButton.diameter
+                + bottomInset
+                + chromeSpacing
+
+            let seaHeight = proxy.size.height - topChromeHeight - bottomChromeHeight
             let seaSize = CGSize(width: proxy.size.width, height: max(seaHeight, 0))
 
-            VStack(spacing: toggleBarSpacing) {
-                seaContent(in: seaSize)
-                    .frame(width: seaSize.width, height: seaSize.height)
-                    .contentShape(Rectangle())
-                    .gesture(panGesture)
-
-                SeaWanderToggleBar(
-                    selection: appState.selectedWanderSelection,
-                    onSelect: { toggle in
-                        withAnimation(AppMotion.standardSpring) {
-                            appState.switchWanderOnSea(toggle.selection)
+            ZStack {
+                VStack(spacing: chromeSpacing) {
+                    SeaWanderToggleBar(
+                        selection: appState.selectedWanderSelection,
+                        onSelect: { toggle in
+                            handleWanderSelect(toggle)
                         }
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, topInset - chromeSpacing)
+                    .opacity(isToggleBarVisible && !isSeaFocused ? 1 : 0)
+                    .offset(y: isToggleBarVisible && !isSeaFocused ? 0 : -20)
+                    .allowsHitTesting(isToggleBarVisible && !isSeaFocused)
+
+                    SeaCanvasView(
+                        seaSize: seaSize,
+                        onPanActivity: hideToggleBarForScrolling,
+                        onPanEnded: scheduleToggleBarReveal,
+                        onFocusPhaseChange: { focused in
+                            withAnimation(AppMotion.standardSpring) {
+                                isSeaFocused = focused
+                            }
+                            if focused {
+                                toggleBarRevealTask?.cancel()
+                                isToggleBarVisible = false
+                            } else {
+                                scheduleToggleBarReveal()
+                            }
+                        }
+                    )
+
+                    SeaAddBottleButton {
+                        handleAddBottle()
                     }
-                )
-                .frame(maxWidth: .infinity)
+                    .padding(.bottom, bottomInset - chromeSpacing)
+                    .opacity(isSeaFocused ? 0 : 1)
+                    .allowsHitTesting(!isSeaFocused)
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+
+                if let message = wanderToastMessage, !isSeaFocused {
+                    VStack {
+                        WanderSeaToast(message: message)
+                            .padding(
+                                .top,
+                                topInset + SeaWanderToggleBar.trackHeight + chromeSpacing + 4
+                            )
+                        Spacer()
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                }
             }
+            .animation(AppMotion.standardSpring, value: isToggleBarVisible)
+            .animation(AppMotion.standardSpring, value: wanderToastMessage)
+            .animation(AppMotion.standardSpring, value: isSeaFocused)
             .frame(width: proxy.size.width, height: proxy.size.height)
             .background(AppColors.seaBlue.ignoresSafeArea())
-            .padding(.bottom, bottomInset - toggleBarSpacing)
+        }
+        .onDisappear {
+            toggleBarRevealTask?.cancel()
+            wanderToastTask?.cancel()
         }
     }
 
-    @ViewBuilder
-    private func seaContent(in size: CGSize) -> some View {
-        if appState.hasFilteredSeaContent {
-            bottlesLayer(in: size)
-                .id(appState.selectedWanderSelection)
-        } else {
-            emptyFilterState
+    // MARK: - Toggle bar visibility
+
+    private func hideToggleBarForScrolling() {
+        toggleBarRevealTask?.cancel()
+        guard isToggleBarVisible else { return }
+        isToggleBarVisible = false
+    }
+
+    private func scheduleToggleBarReveal() {
+        toggleBarRevealTask?.cancel()
+        toggleBarRevealTask = Task { @MainActor in
+            try? await Task.sleep(for: toggleBarHideDelay)
+            guard !Task.isCancelled else { return }
+            isToggleBarVisible = true
         }
-    }
-
-    // MARK: - Empty filter
-
-    private var emptyFilterState: some View {
-        VStack(spacing: 14) {
-            Spacer()
-            Text("Nothing has surfaced here yet.")
-                .font(AppFonts.bodyEmphasis)
-                .foregroundStyle(.white.opacity(0.85))
-            Text("Try another toggle below.")
-                .font(AppFonts.caption)
-                .foregroundStyle(.white.opacity(0.55))
-                .tracking(0.3)
-            Spacer()
-        }
-        .padding(.horizontal, 32)
-    }
-
-    // MARK: - Bottles
-
-    private func bottlesLayer(in size: CGSize) -> some View {
-        let viewport = currentViewport(in: size)
-        let memoryPool = appState.filteredMemories
-
-        let userOccupiedChunks: Set<ChunkID> = Set(appState.writtenBottles.map {
-            SeaWorld.chunkContaining(CGPoint(x: $0.x, y: $0.y))
-        })
-
-        let proceduralBottles = SeaWorld.bottles(
-            in: viewport,
-            excluding: userOccupiedChunks,
-            memoryPool: memoryPool,
-            wanderSelection: appState.selectedWanderSelection
-        )
-        let userBottles = appState.writtenBottles.filter { bottle in
-            viewport.contains(CGPoint(x: bottle.x, y: bottle.y))
-        }
-        let allBottles = proceduralBottles + userBottles
-
-        return ZStack {
-            ForEach(allBottles, id: \.id) { bottle in
-                FloatingBottleView(
-                    bottle: bottle,
-                    position: screenPosition(for: bottle, in: size),
-                    phase: phase(for: bottle),
-                    onTap: { handleTap(on: bottle) }
-                )
-            }
-        }
-    }
-
-    // MARK: - Camera math
-
-    private var totalOffset: CGSize {
-        CGSize(
-            width: appState.cameraOffset.width + dragOffset.width,
-            height: appState.cameraOffset.height + dragOffset.height
-        )
-    }
-
-    private func currentViewport(in size: CGSize) -> CGRect {
-        let cameraWorldX = -totalOffset.width
-        let cameraWorldY = -totalOffset.height
-        return CGRect(
-            x: cameraWorldX - size.width / 2 - viewportPadding,
-            y: cameraWorldY - size.height / 2 - viewportPadding,
-            width: size.width + viewportPadding * 2,
-            height: size.height + viewportPadding * 2
-        )
-    }
-
-    private func screenPosition(for bottle: Bottle, in size: CGSize) -> CGPoint {
-        CGPoint(
-            x: size.width / 2 + totalOffset.width + bottle.x,
-            y: size.height / 2 + totalOffset.height + bottle.y
-        )
-    }
-
-    private func phase(for bottle: Bottle) -> Double {
-        Double(bottle.id.uuid.0) / 255.0
-    }
-
-    // MARK: - Gesture
-
-    private var panGesture: some Gesture {
-        DragGesture(minimumDistance: 6)
-            .updating($dragOffset) { value, state, _ in
-                state = value.translation
-            }
-            .onEnded { value in
-                appState.cameraOffset.width += value.translation.width
-                appState.cameraOffset.height += value.translation.height
-            }
     }
 
     // MARK: - Actions
 
-    private func handleTap(on bottle: Bottle) {
+    private func handleAddBottle() {
         withAnimation(AppMotion.standardSpring) {
-            appState.selectBottleFromSea(bottle)
+            appState.openWriteBottle()
+        }
+    }
+
+    private func handleWanderSelect(_ toggle: WanderToggle) {
+        let selection = toggle.selection
+        guard appState.selectedWanderSelection != selection else { return }
+
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            appState.switchWanderOnSea(selection)
+        }
+        showWanderToast(selection.wanderingBasedOnMessage)
+    }
+
+    private func showWanderToast(_ message: String) {
+        wanderToastTask?.cancel()
+        wanderToastMessage = message
+        wanderToastTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2.2))
+            guard !Task.isCancelled else { return }
+            wanderToastMessage = nil
         }
     }
 }

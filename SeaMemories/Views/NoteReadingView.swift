@@ -3,7 +3,7 @@
 //  SeaMemories
 //
 //  The reading moment: warm paper, rolled note, typewriter body, and
-//  bottle-note actions — keep, leave a note back, let it drift.
+//  bottle-note actions — add to tidepool or let it drift.
 //
 
 import SwiftUI
@@ -114,7 +114,7 @@ struct NoteReadingView: View {
             )
             Spacer()
             if savedFlash {
-                Text("Kept on your shore.")
+                Text("Added to tidepool.")
                     .font(AppFonts.caption)
                     .tracking(0.4)
                     .foregroundStyle(AppColors.inkBlue.opacity(0.65))
@@ -127,25 +127,27 @@ struct NoteReadingView: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 16) {
+        VStack(spacing: 12) {
             InkButton(
-                title: isSaved ? "kept" : "Keep this note",
-                variant: .quiet,
+                title: isSaved ? "Added to tidepool" : "Add to tidepool",
+                variant: .outline,
                 isEnabled: !isSaved,
+                isFullWidth: true,
                 action: handleSave
             )
-            divider
-            InkButton(title: "Leave a note back", variant: .quiet, action: handleLeaveNoteBack)
-            divider
-            InkButton(title: "Let it drift", variant: .quiet, action: handleRelease)
+            InkButton(
+                title: "Let it drift",
+                variant: .outline,
+                isFullWidth: true,
+                action: handleRelease
+            )
         }
+        .frame(width: Metrics.actionButtonWidth)
         .padding(.bottom, 24)
     }
 
-    private var divider: some View {
-        Rectangle()
-            .fill(AppColors.inkBlue.opacity(0.18))
-            .frame(width: 1, height: 10)
+    private enum Metrics {
+        static let actionButtonWidth: CGFloat = 165
     }
 
     private var missingBottleFallback: some View {
@@ -153,7 +155,7 @@ struct NoteReadingView: View {
             Text("no note here")
                 .font(AppFonts.noteTitle)
                 .foregroundStyle(AppColors.inkBlue)
-            InkButton(title: "back to sea", variant: .outline) {
+            InkButton(title: "Back to sea", variant: .outline) {
                 appState.goHome()
             }
         }
@@ -180,13 +182,6 @@ struct NoteReadingView: View {
         AppHaptics.success()
         withAnimation(AppMotion.standardSpring) {
             savedFlash = true
-        }
-    }
-
-    private func handleLeaveNoteBack() {
-        AppHaptics.light()
-        withAnimation(AppMotion.standardSpring) {
-            appState.leaveNoteBack()
         }
     }
 

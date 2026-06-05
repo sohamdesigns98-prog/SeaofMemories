@@ -24,7 +24,7 @@ struct ShoreView: View {
             VStack(spacing: 0) {
                 topBar
                 Spacer()
-                InkButton(title: "back to sea") {
+                InkButton(title: "Back to sea") {
                     AppHaptics.light()
                     withAnimation(AppMotion.standardSpring) {
                         appState.goHome()
@@ -101,7 +101,11 @@ struct ShoreView: View {
                         bottle: bottle,
                         position: position(for: index, in: proxy.size),
                         phase: Double(index) / Double(max(appState.savedBottles.count, 1)),
-                        onTap: { handleTap(on: bottle) }
+                        onSelect: { handleTap(on: bottle) },
+                        onHoldBegan: {},
+                        onHoldProgress: { _ in },
+                        onHoldEnded: {},
+                        onOpen: { handleTap(on: bottle) }
                     )
                 }
             }

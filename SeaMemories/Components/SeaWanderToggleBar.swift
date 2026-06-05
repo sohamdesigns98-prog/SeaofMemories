@@ -50,10 +50,7 @@ struct SeaWanderToggleBar: View {
 
     private func toggleSegment(for item: WanderToggle, isSelected: Bool) -> some View {
         Button {
-            AppHaptics.light()
-            withAnimation(AppMotion.standardSpring) {
-                onSelect(item)
-            }
+            onSelect(item)
         } label: {
             Image(item.imageName)
                 .renderingMode(.template)
@@ -85,10 +82,11 @@ struct SeaWanderToggleBar: View {
             ZStack {
                 AppColors.seaBlue.ignoresSafeArea()
                 VStack {
-                    Spacer()
                     SeaWanderToggleBar(selection: selection) { toggle in
                         selection = toggle.selection
                     }
+                    .padding(.top, 48)
+                    Spacer()
                 }
             }
         }

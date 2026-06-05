@@ -56,6 +56,10 @@ enum AppFonts {
     static let geistMedium = "GeistMono-Medium"
     static let geistSemiBold = "GeistMono-SemiBold"
     static let geistBold = "GeistMono-Bold"
+    static let caveatSemiBold = "Caveat-SemiBold"
+
+    /// Caveat SemiBold 12 — handwritten sea hints.
+    static let handwritten = Font.custom(caveatSemiBold, size: 12, relativeTo: .caption)
 
     /// Publico Text Roman 26 — app logo / accent only.
     static let logo = Font.custom(publicoRoman, size: 26, relativeTo: .title)
