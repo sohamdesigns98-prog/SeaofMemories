@@ -25,7 +25,10 @@ struct ContentView: View {
     init()
     {
         FirebaseApp.configure()
-
+        Task
+        {
+            await MemoryStore.fillMemories()
+        }
     }
 
     var body: some View {

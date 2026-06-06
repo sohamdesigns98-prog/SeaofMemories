@@ -74,7 +74,7 @@ final class AppState {
     // MARK: - Wander
 
     var filteredMemories: [Memory] {
-        MemoryPool.memories(for: selectedWanderSelection)
+        MemoryPool.memories(from: MemoryStore.all, for: selectedWanderSelection)
     }
 
     var hasFilteredSeaContent: Bool {

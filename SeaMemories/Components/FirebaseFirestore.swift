@@ -60,7 +60,7 @@ final class FirestoreManager
             for document in snapshot.documents
             {
                 returnArray.append(MemoryPool.mem(
-                    "DATABASETITLE",
+                    document.documentID,
                     document.data()["content"] as? String ?? "UNABLETOGETCONTENT",
                     tag: "DATABASETAG",
                     time: [document.data()["year"] as? String ?? "9999"],

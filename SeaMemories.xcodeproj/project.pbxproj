@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		4249B3F42FD257570084FC44 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 4249B3F32FD257570084FC44 /* FirebaseStorage */; };
-		4249B3F62FD257570084FC44 /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */; };
 		42FE0E1E2FD2962900A9A6D2 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */; };
 		42FE0E202FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */; };
 /* End PBXBuildFile section */
@@ -30,9 +28,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4249B3F62FD257570084FC44 /* FirebaseStorageCombine-Community in Frameworks */,
 				42FE0E202FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */,
-				4249B3F42FD257570084FC44 /* FirebaseStorage in Frameworks */,
 				42FE0E1E2FD2962900A9A6D2 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -84,8 +80,6 @@
 			);
 			name = SeaMemories;
 			packageProductDependencies = (
-				4249B3F32FD257570084FC44 /* FirebaseStorage */,
-				4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */,
 				42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */,
 				42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */,
 			);
@@ -373,16 +367,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		4249B3F32FD257570084FC44 /* FirebaseStorage */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseStorage;
-		};
-		4249B3F52FD257570084FC44 /* FirebaseStorageCombine-Community */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = "FirebaseStorageCombine-Community";
-		};
 		42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
