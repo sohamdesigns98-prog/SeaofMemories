@@ -69,6 +69,9 @@ final class AppState {
     /// Drives the bottle-tilt opening ritual before the note appears.
     var isOpeningNote: Bool = false
 
+    /// Backend sync — set by `ContentView` after launch.
+    var backend: BackendCoordinator?
+
     init() {}
 
     // MARK: - Wander
@@ -227,7 +230,20 @@ final class AppState {
         guard !savedBottles.contains(where: { $0.id == bottle.id }) else { return false }
         bottle.isSaved = true
         savedBottles.append(bottle)
+        if let backend {
+            Task {
+                await backend.persistSave(bottle, wanderSelection: selectedWanderSelection)
+            }
+        }
         return true
+    }
+
+    /// Merges remote tidepool entries without duplicating local saves.
+    func mergeSavedBottles(from remote: [Bottle]) {
+        for bottle in remote {
+            guard !savedBottles.contains(where: { $0.id == bottle.id }) else { continue }
+            savedBottles.append(bottle)
+        }
     }
 
     var isSelectedBottleSaved: Bool {
@@ -287,6 +303,11 @@ final class AppState {
     func commitCastBottle(_ bottle: Bottle) -> Bool {
         guard !writtenBottles.contains(where: { $0.id == bottle.id }) else { return false }
         writtenBottles.append(bottle)
+        if let backend {
+            Task {
+                await backend.persistCast(bottle, wanderSelection: selectedWanderSelection)
+            }
+        }
         return true
     }
 

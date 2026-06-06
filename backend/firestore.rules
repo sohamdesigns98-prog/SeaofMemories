@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /bottles/{bottleId} {
+      allow read: if resource.data.isPublic == true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.isPublic == true
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 280
+        && request.resource.data.id == bottleId;
+
+      allow update, delete: if isSignedIn()
+        && resource.data.authorId == request.auth.uid;
+    }
+
+    match /users/{userId}/saves/{bottleId} {
+      allow read, create, update, delete: if isOwner(userId);
+    }
+  }
+}
