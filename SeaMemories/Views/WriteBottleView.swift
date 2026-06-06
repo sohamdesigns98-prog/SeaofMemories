@@ -29,12 +29,11 @@ struct WriteBottleView: View {
     @State private var castOpacity: Double = 1
 
     private let tags: [String] = [
-        "a rainy day",
-        "a goodbye",
-        "something small",
-        "I noticed this",
-        "a first time",
-        "I miss this"
+        "Fear",
+        "Joy",
+        "Love",
+        "Nostalgia",
+        "Sadness"
     ]
 
     private let maxCharacters: Int = 280
@@ -164,7 +163,7 @@ struct WriteBottleView: View {
     private var successScene: some View {
         VStack(spacing: 16) {
             Spacer()
-            Text("Your bottle is drifting now.")
+            Text("Your bottle is drifting now amongst \(MemoryStore.getCount()) other bottles.")
                 .font(AppFonts.noteTitle)
                 .foregroundStyle(AppColors.whiteInk)
                 .multilineTextAlignment(.center)

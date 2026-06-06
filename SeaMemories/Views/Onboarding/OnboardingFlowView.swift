@@ -17,6 +17,7 @@ struct OnboardingFlowView: View {
     @Environment(AppState.self) private var appState
     @State private var pageIndex: Int = 0
     @State private var highestPageReached: Int = 0
+    @State private var showDebugMenu: Bool = false
 
     private let pages: [OnboardingPageContent] = [
         OnboardingPageContent(
@@ -83,6 +84,26 @@ struct OnboardingFlowView: View {
 
                 if pageIndex > 0 {
                     backButton(topInset: geo.safeAreaInsets.top)
+                }
+                
+                //show debug menu
+                VStack()
+                {
+                    Spacer()
+                    HStack()
+                    {
+                        Spacer()
+                        Button("hello")
+                        {
+                            showDebugMenu = true
+                        }
+                        .sheet(isPresented: $showDebugMenu)
+                        {
+                            DebugMenu()
+                        }
+                        .frame(width: 100, height: 50)
+                        .opacity(0.01)
+                    }
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)

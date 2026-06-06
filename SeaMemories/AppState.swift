@@ -77,7 +77,7 @@ final class AppState {
     // MARK: - Wander
 
     var filteredMemories: [Memory] {
-        MemoryPool.memories(for: selectedWanderSelection)
+        MemoryPool.memories(from: MemoryStore.all, for: selectedWanderSelection)
     }
 
     var hasFilteredSeaContent: Bool {
@@ -307,6 +307,10 @@ final class AppState {
             Task {
                 await backend.persistCast(bottle, wanderSelection: selectedWanderSelection)
             }
+//        print("bottle had been yeeted with \(bottle.body) at \(bottle.tag) and \(bottle.placeTag)")
+        Task
+        {
+            await FirestoreManager.newBottle(inputBottle: bottle)
         }
         return true
     }

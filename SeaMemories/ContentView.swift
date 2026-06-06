@@ -11,6 +11,15 @@ struct ContentView: View {
     @State private var appState = AppState()
     @State private var backend = BackendCoordinator()
 
+    init()
+    {
+        FirebaseApp.configure()
+        Task
+        {
+            await MemoryStore.fillMemories()
+        }
+    }
+
     var body: some View {
         RootView()
             .environment(appState)

@@ -82,7 +82,7 @@ enum SeaWorld {
     static func bottles(
         in viewport: CGRect,
         excluding excludedChunks: Set<ChunkID> = [],
-        memoryPool: [Memory] = MemoryPool.all,
+        memoryPool: [Memory] = MemoryStore.all,
         wanderSelection: WanderSelection? = nil
     ) -> [Bottle] {
         guard !memoryPool.isEmpty else { return [] }
@@ -108,7 +108,7 @@ enum SeaWorld {
     static func bottle(
         forChunk cx: Int,
         _ cy: Int,
-        memoryPool: [Memory] = MemoryPool.all,
+        memoryPool: [Memory] = MemoryStore.all,
         wanderSelection: WanderSelection? = nil
     ) -> Bottle? {
         guard !memoryPool.isEmpty else { return nil }
