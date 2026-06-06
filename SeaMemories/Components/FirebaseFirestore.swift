@@ -12,7 +12,7 @@ final class FirestoreManager
 {
     static let db = Firestore.firestore()
     
-    static func addBottle() async
+    static func addBottleDummyData() async
     {
         do
         {
@@ -41,10 +41,10 @@ final class FirestoreManager
                 [
                     "content": inputBottle.body,
                     "year": (Calendar(identifier: .gregorian).dateComponents([.year], from: .now).year)!,
-                    "emotion": "TESTINGDATA",
-                    "suburb": "TESTINGDATA"
-//                    "emotion": inputBottle.tag,
-//                    "suburb": inputBottle.placeTag
+//                    "emotion": "TESTINGDATA",
+//                    "suburb": "TESTINGDATA"
+                    "emotion": inputBottle.tag,
+                    "suburb": inputBottle.placeTag
                     //currently commented out as the tags aren't suitable for the database and would be problematic. using dummy data here
                 ]
             )

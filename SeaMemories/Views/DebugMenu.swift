@@ -27,11 +27,11 @@ struct DebugMenu: View
                     value: getRotated
                 )
                 
-            Button("sample add dummy data to Firestore")
+            Button("addBottleDummyData()")
             {
                 Task
                 {
-                    await FirestoreManager.addBottle()
+                    await FirestoreManager.addBottleDummyData()
                 }
             }
             Button("fetchBottles()")

@@ -89,6 +89,6 @@ enum WanderSelection: Equatable, Hashable {
 
 enum WanderOptions {
     static let writePlaces: [String] = [
-        "somewhere nearby", "open sea", "library steps", "bus stop", "old street"
+        "Circular Quay", "Kirribilli", "Bondi", "Newtown", "Hyde Park", "Ultimo", "Redfern", "Ashfield", "Haymarket", "Maroubra", "Wolli Creek", "Randwick", "Darling Harbour", "Lavender Bay", "Brighton Le Sands", "Parramatta", "Campbelltown", "Bankstown"
     ]
 }
