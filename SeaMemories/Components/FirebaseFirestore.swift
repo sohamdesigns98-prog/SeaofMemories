@@ -31,6 +31,30 @@ final class FirestoreManager
             print("error using addBottle() - \(error)")
         }
     }
+
+    
+    static func newBottle(inputBottle: Bottle) async
+    {
+        do
+        {
+            let ref = try await db.collection("notes").addDocument(data:
+                [
+                    "content": inputBottle.body,
+                    "year": (Calendar(identifier: .gregorian).dateComponents([.year], from: .now).year)!,
+                    "emotion": "TESTINGDATA",
+                    "suburb": "TESTINGDATA"
+//                    "emotion": inputBottle.tag,
+//                    "suburb": inputBottle.placeTag
+                    //currently commented out as the tags aren't suitable for the database and would be problematic. using dummy data here
+                ]
+            )
+            print("newBottle() - \(ref.documentID)")
+        }
+        catch
+        {
+            print("newBottle() ERROR - \(error)")
+        }
+    }
     
     static func fetchBottles() async
     {

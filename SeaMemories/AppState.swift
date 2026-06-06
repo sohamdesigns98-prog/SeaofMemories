@@ -287,6 +287,11 @@ final class AppState {
     func commitCastBottle(_ bottle: Bottle) -> Bool {
         guard !writtenBottles.contains(where: { $0.id == bottle.id }) else { return false }
         writtenBottles.append(bottle)
+//        print("bottle had been yeeted with \(bottle.body) at \(bottle.tag) and \(bottle.placeTag)")
+        Task
+        {
+            await FirestoreManager.newBottle(inputBottle: bottle)
+        }
         return true
     }
 
