@@ -7,8 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		42FE0E1E2FD2962900A9A6D2 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */; };
-		42FE0E202FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */; };
+		42FE123A2FD4000E00A9A6D2 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE12392FD4000E00A9A6D2 /* FirebaseFirestore */; };
+		42FE123C2FD4000E00A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 42FE123B2FD4000E00A9A6D2 /* FirebaseFirestoreCombine-Community */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,8 +28,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				42FE0E202FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */,
-				42FE0E1E2FD2962900A9A6D2 /* FirebaseFirestore in Frameworks */,
+				42FE123A2FD4000E00A9A6D2 /* FirebaseFirestore in Frameworks */,
+				42FE123C2FD4000E00A9A6D2 /* FirebaseFirestoreCombine-Community in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,8 +80,8 @@
 			);
 			name = SeaMemories;
 			packageProductDependencies = (
-				42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */,
-				42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */,
+				42FE12392FD4000E00A9A6D2 /* FirebaseFirestore */,
+				42FE123B2FD4000E00A9A6D2 /* FirebaseFirestoreCombine-Community */,
 			);
 			productName = SeaMemories;
 			productReference = 89CC32342FC5358900A7AF91 /* SeaMemories.app */;
@@ -111,6 +111,9 @@
 			);
 			mainGroup = 89CC322B2FC5358900A7AF91;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				42FE12382FD4000E00A9A6D2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 89CC32352FC5358900A7AF91 /* Products */;
 			projectDirPath = "";
@@ -270,7 +273,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 637NWV7JG2;
+				DEVELOPMENT_TEAM = B8Z9GX8599;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIAppFonts = "GeistMono-Regular.ttf GeistMono-Medium.ttf GeistMono-SemiBold.ttf GeistMono-Bold.ttf publico-text-roman.otf";
@@ -284,7 +287,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sohammundhe.SeaMemories;
+				PRODUCT_BUNDLE_IDENTIFIER = com.broadwaybandits.W3DemoA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -303,7 +306,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 637NWV7JG2;
+				DEVELOPMENT_TEAM = B8Z9GX8599;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIAppFonts = "GeistMono-Regular.ttf GeistMono-Medium.ttf GeistMono-SemiBold.ttf GeistMono-Bold.ttf publico-text-roman.otf";
@@ -317,7 +320,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sohammundhe.SeaMemories;
+				PRODUCT_BUNDLE_IDENTIFIER = com.broadwaybandits.W3DemoA;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -353,7 +356,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+		42FE12382FD4000E00A9A6D2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
 			requirement = {
@@ -364,14 +367,14 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		42FE0E1D2FD2962900A9A6D2 /* FirebaseFirestore */ = {
+		42FE12392FD4000E00A9A6D2 /* FirebaseFirestore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 42FE12382FD4000E00A9A6D2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
 		};
-		42FE0E1F2FD2962900A9A6D2 /* FirebaseFirestoreCombine-Community */ = {
+		42FE123B2FD4000E00A9A6D2 /* FirebaseFirestoreCombine-Community */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 4249B3F22FD257570084FC44 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			package = 42FE12382FD4000E00A9A6D2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = "FirebaseFirestoreCombine-Community";
 		};
 /* End XCSwiftPackageProductDependency section */

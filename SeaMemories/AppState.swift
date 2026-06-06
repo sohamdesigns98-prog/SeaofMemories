@@ -27,110 +27,110 @@ final class AppState {
         case home
         case shore
     }
-
+    
     /// Navigation stack for overlay screens inside the main shell.
     private(set) var screenStack: [AppScreen] = [.home]
-
+    
     /// Which screen the app is currently showing.
     var currentScreen: AppScreen {
         screenStack.last ?? .home
     }
-
+    
     /// The bottle the user has tapped on, used by focus + note screens.
     var selectedBottle: Bottle?
-
+    
     /// Bottles the user has saved to their personal shore.
     var savedBottles: [Bottle] = []
-
+    
     /// Bottles the user has written and cast in this session.
     var writtenBottles: [Bottle] = []
-
+    
     /// Short replies left on someone else's bottle note.
     var notesBack: [NoteBack] = []
-
+    
     /// Origin context for the current note reading session.
     private(set) var noteOrigin: NoteOrigin = .home
-
+    
     /// Persisted camera offset so panning survives navigation.
     var cameraOffset: CGSize = .zero
-
+    
     // MARK: - Phase 2 entry
-
+    
     var hasCompletedOnboarding: Bool = false
     var selectedWanderSelection: WanderSelection?
-
+    
     /// When leaving a note back, remember which bottle prompted the write flow.
     var noteBackParentBottleID: UUID?
-
+    
     /// Placeholder for future location-based wandering.
     var locationPermissionGranted: Bool = false
     var hasAskedForLocation: Bool = false
-
+    
     /// Drives the bottle-tilt opening ritual before the note appears.
     var isOpeningNote: Bool = false
-
+    
     /// Backend sync — set by `ContentView` after launch.
     var backend: BackendCoordinator?
-
+    
     init() {}
-
+    
     // MARK: - Wander
-
+    
     var filteredMemories: [Memory] {
         MemoryPool.memories(from: MemoryStore.all, for: selectedWanderSelection)
     }
-
+    
     var hasFilteredSeaContent: Bool {
         !filteredMemories.isEmpty
     }
-
+    
     var wanderSeaSubtitle: String {
         selectedWanderSelection?.seaSubtitle ?? "wandering the open sea"
     }
-
+    
     func completeOnboarding() {
         hasCompletedOnboarding = true
     }
-
+    
     func revisitOnboarding() {
         hasCompletedOnboarding = false
         selectedWanderSelection = nil
     }
-
+    
     func selectWander(_ selection: WanderSelection) {
         selectedWanderSelection = selection
         cameraOffset = selection.defaultSeaCameraOffset
         resetToHome()
     }
-
+    
     /// Switch wander dimension while staying on the home sea.
     func switchWanderOnSea(_ selection: WanderSelection) {
         guard selectedWanderSelection != selection else { return }
         selectedWanderSelection = selection
         cameraOffset = selection.defaultSeaCameraOffset
     }
-
+    
     func resetWanderChoice() {
         selectedWanderSelection = nil
         cameraOffset = .zero
         resetToHome()
     }
-
+    
     // MARK: - Navigation
-
+    
     /// Prepares note reading for a bottle opened from the sea canvas overlay.
     func prepareSeaBottleSession(_ bottle: Bottle) {
         selectedBottle = bottle
         noteOrigin = .home
     }
-
+    
     /// Legacy path — pushes bottle focus onto the navigation stack (e.g. shore).
     func selectBottleFromSea(_ bottle: Bottle) {
         selectedBottle = bottle
         noteOrigin = .home
         screenStack = [.home, .bottleFocus]
     }
-
+    
     func openNoteFromFocus() {
         isOpeningNote = false
         if screenStack.last == .home {
@@ -139,11 +139,11 @@ final class AppState {
             screenStack.append(.noteReading)
         }
     }
-
+    
     func beginOpeningNote() {
         isOpeningNote = true
     }
-
+    
     func openNoteFromShore(_ bottle: Bottle) {
         selectedBottle = bottle
         noteOrigin = .shore
@@ -153,16 +153,16 @@ final class AppState {
             screenStack = [.home, .bottleFocus, .shore, .noteReading]
         }
     }
-
+    
     func releaseNote() {
         goBack()
     }
-
+    
     func leaveNoteBack() {
         noteBackParentBottleID = selectedBottle?.id
         pushScreen(.writeBottle)
     }
-
+    
     func openShore() {
         switch screenStack.last {
         case .bottleFocus?, .noteReading?:
@@ -171,7 +171,7 @@ final class AppState {
             screenStack = [.home, .bottleFocus, .shore]
         }
     }
-
+    
     func openWriteBottle() {
         noteBackParentBottleID = nil
         if screenStack.last == .bottleFocus {
@@ -180,7 +180,7 @@ final class AppState {
             screenStack = [.home, .writeBottle]
         }
     }
-
+    
     func goBack() {
         guard screenStack.count > 1 else { return }
         screenStack.removeLast()
@@ -189,41 +189,41 @@ final class AppState {
             selectedBottle = nil
         }
     }
-
+    
     func goHome() {
         resetToHome()
     }
-
+    
     /// Used by previews and tests to seed navigation state.
     func setScreenStackForTesting(_ stack: [AppScreen]) {
         screenStack = stack.isEmpty ? [.home] : stack
     }
-
+    
     private func resetToHome() {
         screenStack = [.home]
         isOpeningNote = false
         selectedBottle = nil
     }
-
+    
     private func pushScreen(_ screen: AppScreen) {
         guard screenStack.last != screen else { return }
         screenStack.append(screen)
     }
-
+    
     // MARK: - Note back
-
+    
     func notesBack(for bottle: Bottle) -> [NoteBack] {
         notesBack.filter { $0.parentBottleID == bottle.id }
     }
-
+    
     func addNoteBack(body: String, tag: String, parentBottleID: UUID) {
         notesBack.append(
             NoteBack(parentBottleID: parentBottleID, body: body, tag: tag)
         )
     }
-
+    
     // MARK: - Save / cast
-
+    
     @discardableResult
     func saveSelectedToShore() -> Bool {
         guard var bottle = selectedBottle else { return false }
@@ -237,7 +237,7 @@ final class AppState {
         }
         return true
     }
-
+    
     /// Merges remote tidepool entries without duplicating local saves.
     func mergeSavedBottles(from remote: [Bottle]) {
         for bottle in remote {
@@ -245,12 +245,12 @@ final class AppState {
             savedBottles.append(bottle)
         }
     }
-
+    
     var isSelectedBottleSaved: Bool {
         guard let id = selectedBottle?.id else { return false }
         return savedBottles.contains(where: { $0.id == id })
     }
-
+    
     func nextCastBottle(
         title: String,
         body: String,
@@ -259,11 +259,11 @@ final class AppState {
     ) -> Bottle {
         let camera = cameraWorldCenter
         let cameraChunk = SeaWorld.chunkContaining(camera)
-
+        
         let occupied: Set<ChunkID> = Set(writtenBottles.map {
             SeaWorld.chunkContaining(CGPoint(x: $0.x, y: $0.y))
         })
-
+        
         var candidates: [(chunk: ChunkID, distance: CGFloat)] = []
         candidates.reserveCapacity(24)
         for dx in -2...2 {
@@ -277,14 +277,14 @@ final class AppState {
             }
         }
         candidates.sort(by: { $0.distance < $1.distance })
-
+        
         let targetChunk = candidates.first?.chunk
-            ?? ChunkID(cx: cameraChunk.cx + 1, cy: cameraChunk.cy)
-
+        ?? ChunkID(cx: cameraChunk.cx + 1, cy: cameraChunk.cy)
+        
         let center = SeaWorld.chunkCenter(cx: targetChunk.cx, cy: targetChunk.cy)
         let jx = CGFloat.random(in: -SeaWorld.jitterX...SeaWorld.jitterX)
         let jy = CGFloat.random(in: -SeaWorld.jitterY...SeaWorld.jitterY)
-
+        
         let assetPool = (1...9).map { String(format: "bottle_%02d", $0) }
         return Bottle(
             assetName: assetPool.randomElement() ?? "bottle_01",
@@ -299,6 +299,7 @@ final class AppState {
         )
     }
 
+
     @discardableResult
     func commitCastBottle(_ bottle: Bottle) -> Bool {
         guard !writtenBottles.contains(where: { $0.id == bottle.id }) else { return false }
@@ -307,6 +308,7 @@ final class AppState {
             Task {
                 await backend.persistCast(bottle, wanderSelection: selectedWanderSelection)
             }
+        }
 //        print("bottle had been yeeted with \(bottle.body) at \(bottle.tag) and \(bottle.placeTag)")
         Task
         {
