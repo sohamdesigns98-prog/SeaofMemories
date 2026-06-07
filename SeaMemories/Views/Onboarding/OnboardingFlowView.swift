@@ -18,6 +18,10 @@ struct OnboardingFlowView: View {
     @State private var pageIndex: Int = 0
     @State private var highestPageReached: Int = 0
     @State private var showDebugMenu: Bool = false
+    @AppStorage("onboardingIsDone")
+    private var onboardingIsDone = false
+    
+
 
     private let pages: [OnboardingPageContent] = [
         OnboardingPageContent(
@@ -175,7 +179,8 @@ struct OnboardingFlowView: View {
                 pageIndex = index + 1
             }
         } else {
-            appState.completeOnboarding()
+            onboardingIsDone.toggle()
+//            appState.completeOnboarding()
         }
     }
 }
