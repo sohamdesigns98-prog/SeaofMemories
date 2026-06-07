@@ -174,6 +174,10 @@ struct NoteReadingView: View {
                 appState.goHome()
             }
         }
+        .task
+        {
+            appState.goHome()
+        }
     }
 
     // MARK: - Derived
