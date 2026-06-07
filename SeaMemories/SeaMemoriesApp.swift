@@ -10,6 +10,7 @@ import SwiftUI
 import UIKit
 import CoreText
 #endif
+import SwiftData
 
 @main
 struct SeaMemoriesApp: App {
@@ -23,6 +24,7 @@ struct SeaMemoriesApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: Bottle.self)
     }
 }
 

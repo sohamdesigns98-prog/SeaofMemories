@@ -98,10 +98,10 @@ final class FirestoreManager
             print("error when fetching bottles into memories - \(error)")
         }
         
-        for index in 0...returnArray.count-1
-        {
-            print(returnArray[index])
-        }
+//        for index in 0...returnArray.count-1
+//        {
+//            print(returnArray[index])
+//        }
         
         
         return returnArray

@@ -8,9 +8,11 @@
 
 import CoreGraphics
 import Foundation
+import SwiftData
 
-struct Bottle: Identifiable, Equatable {
-    let id: UUID
+@Model
+final class Bottle: Identifiable, Equatable {
+    var id: UUID
     var assetName: String
     var title: String
     var body: String
