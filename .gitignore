@@ -1,5 +1,8 @@
 # Xcode
 
+*xcshareddata*
+*/.DS_Store
+
 ## Build generated
 build/
 DerivedData/
