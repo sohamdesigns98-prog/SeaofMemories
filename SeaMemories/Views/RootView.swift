@@ -6,12 +6,16 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct RootView: View {
     @Environment(AppState.self) private var appState
     @AppStorage("onboardingIsDone")
     private var onboardingIsDone = false
-
+    
+    @Environment(\.modelContext) private var modelContext
+    
+    
     var body: some View {
         Group {
             if !onboardingIsDone {
@@ -27,6 +31,10 @@ struct RootView: View {
         }
         .animation(AppMotion.standardSpring, value: onboardingIsDone)
         .animation(AppMotion.standardSpring, value: appState.selectedWanderSelection?.detailLabel)
+        .task
+        {
+            appState.loadSavedBottlesForTidepool(modelContext: modelContext)
+        }
     }
 }
 
