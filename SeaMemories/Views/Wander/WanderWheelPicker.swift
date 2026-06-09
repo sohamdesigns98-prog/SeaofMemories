@@ -24,33 +24,36 @@ struct WanderWheelPicker: View {
                     .frame(height: rowHeight)
                     .padding(.horizontal, 8)
 
-                ScrollViewReader { scrollProxy in
-                    ScrollView(.vertical, showsIndicators: false) {
-                        LazyVStack(spacing: 0) {
-                            Color.clear.frame(height: centerY - rowHeight / 2)
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        Color.clear.frame(height: centerY - rowHeight / 2)
 
-                            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                                wheelRow(item: item, index: index, centerY: centerY)
-                                    .id(index)
-                            }
+                        ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                            wheelRow(item: item, index: index, centerY: centerY)
+                                .id(index)
+                        }
 
-                            Color.clear.frame(height: centerY - rowHeight / 2)
-                        }
+                        Color.clear.frame(height: centerY - rowHeight / 2)
                     }
-                    .scrollTargetBehavior(.viewAligned)
-                    .onChange(of: selectedIndex) { _, newIndex in
-                        withAnimation(AppMotion.quickEase) {
-                            scrollProxy.scrollTo(newIndex, anchor: .center)
-                        }
-                    }
-                    .onAppear {
-                        scrollProxy.scrollTo(selectedIndex, anchor: .center)
-                    }
+                    .scrollTargetLayout()
                 }
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: scrollIndexBinding, anchor: .center)
             }
         }
         .frame(height: rowHeight * CGFloat(visibleRows))
         .accessibilityElement(children: .contain)
+    }
+
+    private var scrollIndexBinding: Binding<Int?> {
+        Binding(
+            get: { selectedIndex },
+            set: { newValue in
+                guard let newValue, newValue != selectedIndex else { return }
+                selectedIndex = newValue
+                AppHaptics.soft()
+            }
+        )
     }
 
     private func wheelRow(item: String, index: Int, centerY: CGFloat) -> some View {
