@@ -11,6 +11,8 @@
 import CoreGraphics
 import Foundation
 import Observation
+import SwiftData
+import SwiftUI
 
 enum AppScreen {
     case home
@@ -254,8 +256,18 @@ final class AppState {
     
     // MARK: - Save / cast
     
+    func loadSavedBottlesForTidepool(
+        modelContext: ModelContext
+    )
+    {
+        savedBottles = (
+            try? modelContext.fetch(FetchDescriptor<Bottle>())
+        ) ?? []
+    }
+    
+    
     @discardableResult
-    func saveSelectedToShore() -> Bool {
+    func saveSelectedToShore(modelContext: ModelContext) -> Bool {
         guard var bottle = selectedBottle else { return false }
         guard !savedBottles.contains(where: { $0.id == bottle.id }) else { return false }
         bottle.isSaved = true
@@ -266,6 +278,11 @@ final class AppState {
             }
         }
         return true
+    }
+    
+    func getCurrentBottle() -> Bottle
+    {
+        return selectedBottle!
     }
     
     /// Merges remote tidepool entries without duplicating local saves.

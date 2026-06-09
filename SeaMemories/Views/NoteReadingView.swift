@@ -7,10 +7,14 @@
 //
 
 import SwiftUI
+import SwiftData
+
 
 struct NoteReadingView: View {
     @Environment(AppState.self) private var appState
     @State private var savedFlash: Bool = false
+    @Environment(\.modelContext) private var modelContext
+
 
     private let rolledNoteHeight: CGFloat = 58
 
@@ -171,6 +175,10 @@ struct NoteReadingView: View {
             InkButton(title: "Back to sea", variant: .outline) {
                 appState.goHome()
             }
+            .task
+            {
+                appState.goHome()
+            }
         }
     }
 
@@ -197,7 +205,12 @@ struct NoteReadingView: View {
     }
 
     private func handleSave() {
-        let didSave = appState.saveSelectedToShore()
+        var bottle: Bottle = appState.getCurrentBottle()
+        //save bottle into memory
+        modelContext.insert(bottle)
+        try? modelContext.save()
+        
+        let didSave = appState.saveSelectedToShore(modelContext: modelContext)
         guard didSave else { return }
         AppHaptics.success()
         withAnimation(AppMotion.standardSpring) {
