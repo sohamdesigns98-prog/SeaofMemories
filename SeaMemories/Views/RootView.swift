@@ -15,7 +15,7 @@ struct RootView: View {
             if !appState.hasCompletedOnboarding {
                 OnboardingFlowView()
                     .transition(.opacity)
-            } else if appState.selectedWanderSelection == nil {
+            } else if !appState.hasCompletedWanderChoice {
                 WanderChoiceView()
                     .transition(.opacity)
             } else {
@@ -24,7 +24,7 @@ struct RootView: View {
             }
         }
         .animation(AppMotion.standardSpring, value: appState.hasCompletedOnboarding)
-        .animation(AppMotion.standardSpring, value: appState.selectedWanderSelection?.detailLabel)
+        .animation(AppMotion.standardSpring, value: appState.hasCompletedWanderChoice)
     }
 }
 
@@ -43,7 +43,7 @@ struct RootView: View {
 #Preview("Main") {
     let state = AppState()
     state.hasCompletedOnboarding = true
-    state.selectedWanderSelection = .emotion
+    state.completeWanderChoice(mode: .emotion, selection: .emotion("nostalgia"))
     return RootView()
         .environment(state)
 }

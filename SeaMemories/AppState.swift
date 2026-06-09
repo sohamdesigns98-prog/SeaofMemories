@@ -57,7 +57,9 @@ final class AppState {
     // MARK: - Phase 2 entry
     
     var hasCompletedOnboarding: Bool = false
+    var selectedWanderMode: WanderMode?
     var selectedWanderSelection: WanderSelection?
+    var hasCompletedWanderChoice: Bool = false
     
     /// When leaving a note back, remember which bottle prompted the write flow.
     var noteBackParentBottleID: UUID?
@@ -76,44 +78,72 @@ final class AppState {
     
     // MARK: - Wander
     
+    var strictFilteredMemories: [Memory] {
+        MemoryPool.memories(from: MemoryStore.all, for: selectedWanderSelection, allowFallback: false)
+    }
+
     var filteredMemories: [Memory] {
-        MemoryPool.memories(from: MemoryStore.all, for: selectedWanderSelection)
+        MemoryPool.memories(from: MemoryStore.all, for: selectedWanderSelection, allowFallback: true)
     }
-    
+
     var hasFilteredSeaContent: Bool {
-        !filteredMemories.isEmpty
+        !strictFilteredMemories.isEmpty || !MemoryStore.all.isEmpty
     }
-    
+
     var wanderSeaSubtitle: String {
-        selectedWanderSelection?.seaSubtitle ?? "wandering the open sea"
+        selectedWanderSelection?.seaSubtitle ?? "open sea"
     }
-    
+
+    var wanderWriteContextLine: String? {
+        switch selectedWanderSelection {
+        case .place(let place) where !place.isOpenSea:
+            return "Dropping near \(place.name)"
+        case .emotion(let emotion):
+            return "Carrying: \(emotion)"
+        case .time(let year):
+            return "Belongs to: \(year)"
+        default:
+            return nil
+        }
+    }
+
     func completeOnboarding() {
         hasCompletedOnboarding = true
     }
-    
+
     func revisitOnboarding() {
         hasCompletedOnboarding = false
+        selectedWanderMode = nil
         selectedWanderSelection = nil
+        hasCompletedWanderChoice = false
     }
-    
-    func selectWander(_ selection: WanderSelection) {
+
+    func completeWanderChoice(mode: WanderMode, selection: WanderSelection) {
+        selectedWanderMode = mode
         selectedWanderSelection = selection
+        hasCompletedWanderChoice = true
         cameraOffset = selection.defaultSeaCameraOffset
         resetToHome()
     }
-    
-    /// Switch wander dimension while staying on the home sea.
-    func switchWanderOnSea(_ selection: WanderSelection) {
-        guard selectedWanderSelection != selection else { return }
-        selectedWanderSelection = selection
-        cameraOffset = selection.defaultSeaCameraOffset
-    }
-    
-    func resetWanderChoice() {
+
+    func wanderAgain() {
+        hasCompletedWanderChoice = false
+        selectedWanderMode = nil
         selectedWanderSelection = nil
         cameraOffset = .zero
         resetToHome()
+    }
+
+    func switchWanderOnSea(_ toggle: WanderToggle) {
+        let selection = toggle.defaultSelection
+        guard selectedWanderMode != selection.mode else { return }
+        selectedWanderMode = selection.mode
+        selectedWanderSelection = selection
+        cameraOffset = selection.defaultSeaCameraOffset
+    }
+
+    func resetWanderChoice() {
+        wanderAgain()
     }
     
     // MARK: - Navigation

@@ -2,7 +2,7 @@
 //  HomeSeaView.swift
 //  SeaMemories
 //
-//  Home screen shell: wander toggles on top, sea canvas, add-bottle control below.
+//  Home screen shell: sea canvas, top chrome, add-bottle control below.
 //
 
 import SwiftUI
@@ -11,26 +11,19 @@ struct HomeSeaView: View {
     @Environment(AppState.self) private var appState
 
     private let chromeSpacing: CGFloat = 10
-    private let toggleTopExtraPadding: CGFloat = 12
-    private let toggleBarHideDelay: Duration = .seconds(3.5)
+    private let topBarHeight: CGFloat = 36
 
-    @State private var isToggleBarVisible = true
     @State private var isSeaFocused = false
-    @State private var wanderToastMessage: String?
-    @State private var toggleBarRevealTask: Task<Void, Never>?
-    @State private var wanderToastTask: Task<Void, Never>?
+    @State private var isHelpPresented = false
 
     var body: some View {
         GeometryReader { proxy in
             let safeTop = proxy.safeAreaInsets.top
             let safeBottom = proxy.safeAreaInsets.bottom
-            let topInset = max(safeTop, 8) + chromeSpacing + toggleTopExtraPadding
+            let topInset = max(safeTop - 12, 0)
             let bottomInset = max(safeBottom, 8) + chromeSpacing
 
-            let topChromeHeight =
-                topInset
-                + SeaWanderToggleBar.trackHeight
-                + chromeSpacing
+            let topChromeHeight = topInset + topBarHeight
             let bottomChromeHeight =
                 SeaAddBottleButton.diameter
                 + bottomInset
@@ -39,33 +32,16 @@ struct HomeSeaView: View {
             let seaHeight = proxy.size.height - topChromeHeight - bottomChromeHeight
             let seaSize = CGSize(width: proxy.size.width, height: max(seaHeight, 0))
 
-            ZStack {
+            ZStack(alignment: .top) {
                 VStack(spacing: chromeSpacing) {
-                    SeaWanderToggleBar(
-                        selection: appState.selectedWanderSelection,
-                        onSelect: { toggle in
-                            handleWanderSelect(toggle)
-                        }
-                    )
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, topInset - chromeSpacing)
-                    .opacity(isToggleBarVisible && !isSeaFocused ? 1 : 0)
-                    .offset(y: isToggleBarVisible && !isSeaFocused ? 0 : -20)
-                    .allowsHitTesting(isToggleBarVisible && !isSeaFocused)
+                    Color.clear
+                        .frame(height: topChromeHeight)
 
                     SeaCanvasView(
                         seaSize: seaSize,
-                        onPanActivity: hideToggleBarForScrolling,
-                        onPanEnded: scheduleToggleBarReveal,
                         onFocusPhaseChange: { focused in
                             withAnimation(AppMotion.standardSpring) {
                                 isSeaFocused = focused
-                            }
-                            if focused {
-                                toggleBarRevealTask?.cancel()
-                                isToggleBarVisible = false
-                            } else {
-                                scheduleToggleBarReveal()
                             }
                         }
                     )
@@ -79,45 +55,53 @@ struct HomeSeaView: View {
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
 
-                if let message = wanderToastMessage, !isSeaFocused {
-                    VStack {
-                        WanderSeaToast(message: message)
-                            .padding(
-                                .top,
-                                topInset + SeaWanderToggleBar.trackHeight + chromeSpacing + 4
-                            )
-                        Spacer()
-                    }
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                }
+                topChrome
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .padding(.top, topInset)
+                    .opacity(isSeaFocused ? 0 : 1)
+                    .allowsHitTesting(!isSeaFocused)
             }
-            .animation(AppMotion.standardSpring, value: isToggleBarVisible)
-            .animation(AppMotion.standardSpring, value: wanderToastMessage)
             .animation(AppMotion.standardSpring, value: isSeaFocused)
             .frame(width: proxy.size.width, height: proxy.size.height)
             .background(AppColors.seaBlue.ignoresSafeArea())
         }
-        .onDisappear {
-            toggleBarRevealTask?.cancel()
-            wanderToastTask?.cancel()
+        .sheet(isPresented: $isHelpPresented) {
+            SeaHelpSheet()
         }
     }
 
-    // MARK: - Toggle bar visibility
+    // MARK: - Top chrome
 
-    private func hideToggleBarForScrolling() {
-        toggleBarRevealTask?.cancel()
-        guard isToggleBarVisible else { return }
-        isToggleBarVisible = false
-    }
+    private var topChrome: some View {
+        HStack {
+            Button(action: handleWanderBack) {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 13, weight: .regular))
+                    Text("wander")
+                        .font(AppFonts.body)
+                }
+                .foregroundStyle(AppColors.whiteInk.opacity(0.85))
+                .padding(.vertical, 4)
+                .padding(.horizontal, 4)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back to how do you want to wander")
 
-    private func scheduleToggleBarReveal() {
-        toggleBarRevealTask?.cancel()
-        toggleBarRevealTask = Task { @MainActor in
-            try? await Task.sleep(for: toggleBarHideDelay)
-            guard !Task.isCancelled else { return }
-            isToggleBarVisible = true
+            Spacer()
+
+            InkIconButton(
+                systemName: "questionmark.circle",
+                label: "How to use the sea",
+                tint: AppColors.whiteInk.opacity(0.75),
+                size: 15,
+                action: {
+                    AppHaptics.light()
+                    isHelpPresented = true
+                }
+            )
         }
+        .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
     }
 
     // MARK: - Actions
@@ -128,31 +112,17 @@ struct HomeSeaView: View {
         }
     }
 
-    private func handleWanderSelect(_ toggle: WanderToggle) {
-        let selection = toggle.selection
-        guard appState.selectedWanderSelection != selection else { return }
-
+    private func handleWanderBack() {
         AppHaptics.light()
         withAnimation(AppMotion.standardSpring) {
-            appState.switchWanderOnSea(selection)
-        }
-        showWanderToast(selection.wanderingBasedOnMessage)
-    }
-
-    private func showWanderToast(_ message: String) {
-        wanderToastTask?.cancel()
-        wanderToastMessage = message
-        wanderToastTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.2))
-            guard !Task.isCancelled else { return }
-            wanderToastMessage = nil
+            appState.wanderAgain()
         }
     }
 }
 
 #Preview {
     let state = AppState()
-    state.selectedWanderSelection = .emotion
+    state.completeWanderChoice(mode: .emotion, selection: .emotion("nostalgia"))
     return HomeSeaView()
         .environment(state)
 }

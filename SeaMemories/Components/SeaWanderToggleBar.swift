@@ -37,7 +37,7 @@ struct SeaWanderToggleBar: View {
     var body: some View {
         HStack(spacing: Metrics.segmentSpacing) {
             ForEach(items) { item in
-                toggleSegment(for: item, isSelected: item.selection == selection)
+                toggleSegment(for: item, isSelected: selection?.mode == item.mode)
             }
         }
         .padding(Metrics.innerPadding)
@@ -77,13 +77,13 @@ struct SeaWanderToggleBar: View {
 
 #Preview {
     struct PreviewWrapper: View {
-        @State private var selection: WanderSelection? = .places
+        @State private var selection: WanderSelection? = .place(WanderCatalog.openSea)
         var body: some View {
             ZStack {
                 AppColors.seaBlue.ignoresSafeArea()
                 VStack {
                     SeaWanderToggleBar(selection: selection) { toggle in
-                        selection = toggle.selection
+                        selection = toggle.defaultSelection
                     }
                     .padding(.top, 48)
                     Spacer()

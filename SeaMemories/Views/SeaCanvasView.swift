@@ -87,10 +87,17 @@ struct SeaCanvasView: View {
             Text("Nothing has surfaced here yet.")
                 .font(AppFonts.bodyEmphasis)
                 .foregroundStyle(.white.opacity(0.85))
-            Text("Try another toggle above.")
+            Text("Try another way to wander.")
                 .font(AppFonts.caption)
                 .foregroundStyle(.white.opacity(0.55))
                 .tracking(0.3)
+            InkButton(title: "Wander again", variant: .outline) {
+                AppHaptics.light()
+                withAnimation(AppMotion.standardSpring) {
+                    appState.wanderAgain()
+                }
+            }
+            .padding(.top, 4)
             Spacer()
         }
         .padding(.horizontal, 32)
@@ -317,7 +324,7 @@ struct SeaCanvasView: View {
 
 #Preview {
     let state = AppState()
-    state.selectedWanderSelection = .emotion
+    state.completeWanderChoice(mode: .emotion, selection: .emotion("nostalgia"))
     return SeaCanvasView(seaSize: CGSize(width: 390, height: 700))
         .background(AppColors.seaBlue)
         .environment(state)

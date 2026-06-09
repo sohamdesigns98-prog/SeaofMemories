@@ -2,93 +2,203 @@
 //  Wander.swift
 //  SeaMemories
 //
-//  How the user enters the sea — illustration names Time, Places, Emotion
-//  are the single source of truth for labels and filtering.
+//  How the user tunes the sea before entering — time, place, or emotion.
 //
 
 import CoreGraphics
 import Foundation
 
-/// Carousel toggles; `rawValue` matches asset / imageset names exactly.
+enum WanderMode: Equatable, Hashable {
+    case time
+    case place
+    case emotion
+}
+
+struct PlaceOption: Identifiable, Equatable, Hashable {
+    let id: UUID
+    let name: String
+    let bottleCount: Int
+    let moodSummary: String
+    let isOpenSea: Bool
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        bottleCount: Int,
+        moodSummary: String,
+        isOpenSea: Bool = false
+    ) {
+        self.id = id
+        self.name = name
+        self.bottleCount = bottleCount
+        self.moodSummary = moodSummary
+        self.isOpenSea = isOpenSea
+    }
+}
+
+enum WanderSelection: Equatable, Hashable {
+    case time(String)
+    case place(PlaceOption)
+    case emotion(String)
+
+    var mode: WanderMode {
+        switch self {
+        case .time:    return .time
+        case .place:   return .place
+        case .emotion: return .emotion
+        }
+    }
+
+    var detailLabel: String {
+        switch self {
+        case .time(let year):        return year
+        case .place(let place):      return place.name
+        case .emotion(let emotion):  return emotion
+        }
+    }
+
+    var seaSubtitle: String {
+        switch self {
+        case .time(let year):
+            return "drifting through \(year)"
+        case .place(let place):
+            if place.isOpenSea { return "open sea" }
+            return "\(place.name) shore"
+        case .emotion(let emotion):
+            return "following \(emotion)"
+        }
+    }
+
+    var wanderingBasedOnMessage: String {
+        switch mode {
+        case .time:    return "wandering based on time"
+        case .place:   return "wandering based on place"
+        case .emotion: return "wandering based on emotion"
+        }
+    }
+
+    var seaLayoutSeed: UInt64 {
+        switch mode {
+        case .time:    return 0x74696D655F736561
+        case .place:   return 0x706C616365735F73
+        case .emotion: return 0x656D6F74696F6E5F
+        }
+    }
+
+    var defaultSeaCameraOffset: CGSize {
+        switch mode {
+        case .time:    return .zero
+        case .place:   return CGSize(width: 90, height: -50)
+        case .emotion: return CGSize(width: -70, height: 65)
+        }
+    }
+
+    var illustrationName: String {
+        switch mode {
+        case .time:    return WanderToggle.time.rawValue
+        case .place:   return WanderToggle.places.rawValue
+        case .emotion: return WanderToggle.emotion.rawValue
+        }
+    }
+}
+
 enum WanderToggle: String, CaseIterable, Identifiable {
     case time = "Time"
     case places = "Places"
     case emotion = "Emotion"
 
     var id: String { rawValue }
-
     var imageName: String { rawValue }
-
     var label: String { rawValue }
 
-    var selection: WanderSelection {
+    var mode: WanderMode {
         switch self {
         case .time:    return .time
-        case .places:  return .places
+        case .places:  return .place
         case .emotion: return .emotion
         }
     }
+
+    var defaultSelection: WanderSelection {
+        WanderCatalog.defaultSelection(for: mode)
+    }
 }
 
-enum WanderSelection: Equatable, Hashable {
-    case time
-    case places
-    case emotion
+enum WanderCatalog {
+    static let years: [String] = [
+        "2016", "2017", "2018", "2019", "2020",
+        "2021", "2022", "2023", "2024", "2025", "2026"
+    ]
 
-    /// Illustration and label name (Time, Places, Emotion).
-    var illustrationName: String {
-        switch self {
-        case .time:    return WanderToggle.time.rawValue
-        case .places:  return WanderToggle.places.rawValue
-        case .emotion: return WanderToggle.emotion.rawValue
+    static let emotions: [String] = [
+        "fear", "nostalgia", "joy", "sadness", "love", "wonder"
+    ]
+
+    static let defaultYear = "2024"
+    static let defaultEmotion = "nostalgia"
+
+    static let openSea = PlaceOption(
+        name: "Open Sea",
+        bottleCount: 0,
+        moodSummary: "let bottles drift freely",
+        isOpenSea: true
+    )
+
+    static let mockPlaces: [PlaceOption] = [
+        PlaceOption(name: "Glebe Market", bottleCount: 23, moodSummary: "mostly bittersweet"),
+        PlaceOption(name: "Central Station", bottleCount: 14, moodSummary: "mostly goodbyes"),
+        PlaceOption(name: "Library Steps", bottleCount: 8, moodSummary: "quiet comfort"),
+        PlaceOption(name: "Newtown", bottleCount: 31, moodSummary: "nostalgia, first times, 3am"),
+        openSea
+    ]
+
+    static func timeMicrocopy(for year: String) -> String {
+        switch year {
+        case "2016":
+            return "Older notes from beginnings and almost-forgotten places."
+        case "2020":
+            return "Notes from a strange, paused kind of year."
+        case "2023":
+            return "Recent enough to still feel close."
+        default:
+            return "Bottle notes from this year will surface first."
         }
     }
 
-    var detailLabel: String { illustrationName }
-
-    var seaSubtitle: String {
-        "wandering · \(illustrationName)"
-    }
-
-    /// Short toast when switching wander on the home sea.
-    var wanderingBasedOnMessage: String {
-        switch self {
-        case .time:    return "wandering based on time"
-        case .places:  return "wandering based on place"
-        case .emotion: return "wandering based on emotion"
+    static func emotionMicrocopy(for emotion: String) -> String {
+        switch emotion {
+        case "fear":
+            return "Notes about uncertainty, courage, and what people never said."
+        case "nostalgia":
+            return "Notes that feel like old light and remembered places."
+        case "joy":
+            return "Small bright moments people wanted to keep."
+        case "sadness":
+            return "Quiet notes from softer, heavier days."
+        case "love":
+            return "Notes about people, places, and moments that stayed."
+        case "wonder":
+            return "Notes that made the ordinary feel strange."
+        default:
+            return "Follow this feeling into the sea."
         }
     }
 
-    /// Mixed into procedural chunk seeds so each wander mode scatters differently.
-    var seaLayoutSeed: UInt64 {
-        switch self {
-        case .time:    return 0x74696D655F736561
-        case .places:  return 0x706C616365735F73
-        case .emotion: return 0x656D6F74696F6E5F
-        }
-    }
-
-    /// Default camera offset when switching wander on the home sea.
-    var defaultSeaCameraOffset: CGSize {
-        switch self {
-        case .time:    return .zero
-        case .places:  return CGSize(width: 90, height: -50)
-        case .emotion: return CGSize(width: -70, height: 65)
-        }
-    }
-
-    init?(illustrationName: String) {
-        switch illustrationName {
-        case WanderToggle.time.rawValue:    self = .time
-        case WanderToggle.places.rawValue:  self = .places
-        case WanderToggle.emotion.rawValue: self = .emotion
-        default: return nil
+    static func defaultSelection(for mode: WanderMode) -> WanderSelection {
+        switch mode {
+        case .time:    return .time(defaultYear)
+        case .place:   return .place(openSea)
+        case .emotion: return .emotion(defaultEmotion)
         }
     }
 }
 
 enum WanderOptions {
     static let writePlaces: [String] = [
-        "Circular Quay", "Kirribilli", "Bondi", "Newtown", "Hyde Park", "Ultimo", "Redfern", "Ashfield", "Haymarket", "Maroubra", "Wolli Creek", "Randwick", "Darling Harbour", "Lavender Bay", "Brighton Le Sands", "Parramatta", "Campbelltown", "Bankstown"
+        "somewhere nearby",
+        "open sea",
+        "library steps",
+        "bus stop",
+        "old street"
     ]
 }

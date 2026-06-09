@@ -216,7 +216,7 @@ enum SeaWorld {
                 emptyProbability: emptyChunkProbability
             )
         }
-        switch selection {
+        switch selection.mode {
         case .time:
             return WanderLayoutProfile(
                 seed: selection.seaLayoutSeed,
@@ -227,7 +227,7 @@ enum SeaWorld {
                 scaleRange: 0.92...1.04,
                 emptyProbability: 0.08
             )
-        case .places:
+        case .place:
             return WanderLayoutProfile(
                 seed: selection.seaLayoutSeed,
                 maxRotation: 16,

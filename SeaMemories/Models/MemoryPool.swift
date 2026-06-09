@@ -38,23 +38,90 @@ final class MemoryStore
 
 enum MemoryPool {
 
-    /// Memories matching the user's wander dimension (Time, Places, Emotion).
+    /// Memories shaped by wander tuning. Falls back to all when `allowFallback` and no matches.
     static func memories(
-            from memories: [Memory],
-            for selection: WanderSelection?
-        ) -> [Memory] {
-            guard let selection else {
-                return memories
-            }
-            switch selection {
-            case .time:
-                return memories.filter { !$0.timeTags.isEmpty }
-            case .places:
-                return memories.filter { !$0.placeTags.isEmpty }
-            case .emotion:
-                return memories.filter { !$0.feelingTags.isEmpty }
+        from memories: [Memory],
+        for selection: WanderSelection?,
+        allowFallback: Bool = true
+    ) -> [Memory] {
+        guard let selection else { return memories }
+
+        let filtered: [Memory]
+        switch selection {
+        case .time(let year):
+            filtered = memories.filter { matchesTime($0, year: year) }
+        case .emotion(let emotion):
+            filtered = memories.filter { matchesEmotion($0, emotion: emotion) }
+        case .place(let place):
+            if place.isOpenSea {
+                filtered = memories
+            } else {
+                filtered = memories.filter { matchesPlace($0, place: place) }
             }
         }
+
+        if filtered.isEmpty, allowFallback {
+            return memories
+        }
+        return filtered
+    }
+
+    private static func matchesTime(_ memory: Memory, year: String) -> Bool {
+        let haystack = "\(memory.title) \(memory.body) \(memory.tag)".lowercased()
+        if haystack.contains(year) { return true }
+        switch year {
+        case "2016", "2017", "2018", "2019":
+            return memory.timeTags.contains("years ago") || memory.timeTags.contains("first time")
+        case "2020", "2021", "2022":
+            return memory.timeTags.contains("years ago")
+        case "2023", "2024", "2025", "2026":
+            return memory.timeTags.contains("now") || memory.timeTags.contains("late night")
+        default:
+            return !memory.timeTags.isEmpty
+        }
+    }
+
+    private static func matchesEmotion(_ memory: Memory, emotion: String) -> Bool {
+        if memory.feelingTags.contains(where: { $0.lowercased() == emotion }) {
+            return true
+        }
+        let haystack = "\(memory.title) \(memory.body) \(memory.tag)".lowercased()
+        switch emotion {
+        case "fear":
+            return haystack.contains("uncertain") || haystack.contains("goodbye") || haystack.contains("miss")
+        case "nostalgia":
+            return memory.feelingTags.contains("nostalgia") || memory.tag.lowercased().contains("miss")
+        case "joy":
+            return memory.feelingTags.contains("joy") || memory.tag.contains("small") || haystack.contains("laugh")
+        case "sadness":
+            return memory.feelingTags.contains("bittersweet") || haystack.contains("sick") || haystack.contains("gone")
+        case "love":
+            return memory.feelingTags.contains("comfort") || haystack.contains("loved") || haystack.contains("people")
+        case "wonder":
+            return memory.feelingTags.contains("wonder") || haystack.contains("gentle") || haystack.contains("noticed")
+        default:
+            return false
+        }
+    }
+
+    private static func matchesPlace(_ memory: Memory, place: PlaceOption) -> Bool {
+        let name = place.name.lowercased()
+        let haystack = "\(memory.title) \(memory.body) \(memory.tag)".lowercased()
+        if haystack.contains(name) { return true }
+
+        switch place.name {
+        case "Glebe Market":
+            return haystack.contains("glebe") || haystack.contains("market")
+        case "Central Station":
+            return haystack.contains("circular quay") || haystack.contains("ferry") || haystack.contains("station")
+        case "Library Steps":
+            return haystack.contains("library") || haystack.contains("steps")
+        case "Newtown":
+            return haystack.contains("newtown") || haystack.contains("king street")
+        default:
+            return memory.placeTags.contains(where: { haystack.contains($0.lowercased()) })
+        }
+    }
     
 
     // MARK: - Private

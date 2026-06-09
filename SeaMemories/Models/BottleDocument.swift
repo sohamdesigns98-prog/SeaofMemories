@@ -79,7 +79,7 @@ struct BottleDocument: Codable, Equatable {
             rotation: bottle.rotation,
             scale: Double(bottle.scale),
             wanderTime: wanderTags(for: .time, selection: wanderSelection, bottle: bottle),
-            wanderPlace: wanderTags(for: .places, selection: wanderSelection, bottle: bottle),
+            wanderPlace: wanderTags(for: .place, selection: wanderSelection, bottle: bottle),
             wanderFeeling: wanderTags(for: .emotion, selection: wanderSelection, bottle: bottle),
             isPublic: true,
             createdAt: Date()
@@ -87,17 +87,20 @@ struct BottleDocument: Codable, Equatable {
     }
 
     private static func wanderTags(
-        for dimension: WanderSelection,
+        for dimension: WanderMode,
         selection: WanderSelection?,
         bottle: Bottle
     ) -> [String] {
-        guard selection == dimension else { return [] }
+        guard selection?.mode == dimension else { return [] }
         switch dimension {
         case .time:
+            if case .time(let year) = selection { return [year] }
             return ["now"]
-        case .places:
+        case .place:
+            if case .place(let place) = selection { return [place.name] }
             return bottle.placeTag.isEmpty ? ["open sea"] : [bottle.placeTag]
         case .emotion:
+            if case .emotion(let emotion) = selection { return [emotion] }
             return [bottle.tag]
         }
     }

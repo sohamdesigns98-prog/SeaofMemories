@@ -220,12 +220,12 @@ struct TidepoolView: View {
     }
 
     private func wanderTab(label: String, toggle: WanderToggle) -> some View {
-        let isActive = appState.selectedWanderSelection == toggle.selection
+        let isActive = appState.selectedWanderMode == toggle.mode
 
         return Button {
             AppHaptics.light()
             withAnimation(AppMotion.standardSpring) {
-                appState.switchWanderOnSea(toggle.selection)
+                appState.switchWanderOnSea(toggle)
             }
         } label: {
             Text(label)
@@ -353,7 +353,9 @@ private struct PaperNoteCard: View {
             placeTag: ""
         ),
     ]
-    state.selectedWanderSelection = .places
+    state.selectedWanderMode = .place
+    state.selectedWanderSelection = .place(WanderCatalog.mockPlaces[0])
+    state.hasCompletedWanderChoice = true
     state.setScreenStackForTesting([.home, .bottleFocus, .shore])
     return TidepoolView()
         .environment(state)
@@ -361,7 +363,9 @@ private struct PaperNoteCard: View {
 
 #Preview("Empty tidepool") {
     let state = AppState()
-    state.selectedWanderSelection = .time
+    state.selectedWanderMode = .time
+    state.selectedWanderSelection = .time("2024")
+    state.hasCompletedWanderChoice = true
     state.setScreenStackForTesting([.home, .bottleFocus, .shore])
     return TidepoolView()
         .environment(state)
