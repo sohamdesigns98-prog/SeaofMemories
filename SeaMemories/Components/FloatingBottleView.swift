@@ -8,10 +8,15 @@
 import SwiftUI
 
 enum FloatingBottleMetrics {
-    static let baseWidth: CGFloat = 76
-    static let baseHeight: CGFloat = 162
+    static let baseWidth: CGFloat = 62
+    static let baseHeight: CGFloat = 132
     static let selectedScale: CGFloat = 1.08
     static let focusGrowScale: CGFloat = 1.14
+}
+
+private enum HoldHintMetrics {
+    static let spacingBelowBottle: CGFloat = 12
+    static let labelWidth: CGFloat = 96
 }
 
 struct FloatingBottleView: View {
@@ -42,21 +47,11 @@ struct FloatingBottleView: View {
     @State private var holdProgressTask: Task<Void, Never>?
 
     var body: some View {
-        Group {
-            if reduceMotion {
-                bottleVisual(swim: .init(x: 0, y: 0, rotation: 0))
-            } else {
-                TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
-                    let swim = OceanSwimMotion.sample(
-                        at: timeline.date.timeIntervalSinceReferenceDate,
-                        phase: phase,
-                        verticalScale: 0.85,
-                        horizontalScale: 0.9,
-                        rotationScale: 0.85
-                    )
-                    bottleVisual(swim: isPressing ? .init(x: 0, y: 0, rotation: 0) : swim)
-                }
-            }
+        ZStack {
+            bottleMotionLayer
+
+            holdToOpenHint
+                .offset(y: frameHeight / 2 + holdHintOffsetY)
         }
         .position(position)
         .onDisappear {
@@ -65,9 +60,32 @@ struct FloatingBottleView: View {
     }
 
     @ViewBuilder
+    private var bottleMotionLayer: some View {
+        if reduceMotion {
+            bottleVisual(swim: .init(x: 0, y: 0, rotation: 0))
+        } else {
+            TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
+                let swim = OceanSwimMotion.sample(
+                    at: timeline.date.timeIntervalSinceReferenceDate,
+                    phase: phase,
+                    verticalScale: 0.85,
+                    horizontalScale: 0.9,
+                    rotationScale: 0.85
+                )
+                bottleVisual(swim: isPressing ? .init(x: 0, y: 0, rotation: 0) : swim)
+            }
+        }
+    }
+
+    private var holdHintOffsetY: CGFloat {
+        HoldHintMetrics.spacingBelowBottle + AppFonts.captionLineHeight / 2
+    }
+
+    @ViewBuilder
     private func bottleVisual(swim: OceanSwimMotion.Sample) -> some View {
         BottleAssetView(assetName: bottle.assetName)
             .frame(width: frameWidth, height: frameHeight)
+            .scaleEffect(x: bottle.isFlipped ? -1 : 1, y: 1)
             .bottleLineArtGlow(intensity: holdGlowIntensity)
             .rotationEffect(.degrees(bottle.rotation + wiggleRotation + swim.rotation))
             .offset(x: swim.x, y: swim.y)
@@ -95,6 +113,23 @@ struct FloatingBottleView: View {
             .accessibilityLabel("Bottle note: \(bottle.title)")
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(isSelected ? "Long press to open" : "Tap to select")
+    }
+
+    private var holdToOpenHint: some View {
+        Text("hold to open")
+            .font(AppFonts.caption)
+            .foregroundStyle(AppColors.whiteInk.opacity(0.65))
+            .tracking(0.4)
+            .multilineTextAlignment(.center)
+            .frame(width: HoldHintMetrics.labelWidth)
+            .opacity(showHoldToOpenHint ? 1 : 0)
+            .animation(AppMotion.quickEase, value: showHoldToOpenHint)
+            .allowsHitTesting(false)
+            .accessibilityHidden(!showHoldToOpenHint)
+    }
+
+    private var showHoldToOpenHint: Bool {
+        isSelected && !isHolding
     }
 
     private func beginPress() {
@@ -154,6 +189,10 @@ struct FloatingBottleView: View {
             wiggleRotation = 0
         }
     }
+}
+
+private extension AppFonts {
+    static let captionLineHeight: CGFloat = 12
 }
 
 #Preview {

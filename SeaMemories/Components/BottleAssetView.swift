@@ -31,11 +31,11 @@ struct BottleAssetView: View {
         AppColors.seaBlue.ignoresSafeArea()
         HStack(spacing: 16) {
             BottleAssetView(assetName: "bottle_01")
-                .frame(width: 80, height: 160)
+                .frame(width: 66, height: 132)
             BottleAssetView(assetName: "bottle_05")
-                .frame(width: 80, height: 160)
+                .frame(width: 66, height: 132)
             BottleAssetView(assetName: "bottle_09")
-                .frame(width: 80, height: 160)
+                .frame(width: 66, height: 132)
         }
     }
 }

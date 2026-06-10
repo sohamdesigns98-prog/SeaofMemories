@@ -30,8 +30,8 @@ struct BottleFocusView: View {
     @State private var ritualStarted: Bool = false
 
     private enum Metrics {
-        static let bottleWidth: CGFloat = 200
-        static let bottleHeight: CGFloat = 400
+        static let bottleWidth: CGFloat = 164
+        static let bottleHeight: CGFloat = 328
         static let seaRitualGrow: CGFloat = 1.06
         static let openThreshold: CGFloat = 96
         static let maxPull: CGFloat = 130
@@ -108,6 +108,7 @@ struct BottleFocusView: View {
     ) -> some View {
         let bottleView = BottleAssetView(assetName: bottle.assetName, tint: AppColors.whiteInk)
             .frame(width: Metrics.bottleWidth, height: Metrics.bottleHeight)
+            .scaleEffect(x: bottle.isFlipped ? -1 : 1, y: 1)
             .bottleLineArtGlow(intensity: lineGlowIntensity)
             .rotationEffect(.degrees(bottle.rotation * 0.4 + openTilt + swim.rotation))
             .offset(x: swim.x, y: bottleVerticalOffset + swim.y)

@@ -83,10 +83,18 @@ struct NoteReadingView: View {
                     }
                 }
                 .padding(.top, 8)
+                .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             actionRow
+                .padding(.top, 12)
+                .background(AppColors.paper)
+                .zIndex(1)
+        }
+        .onChange(of: bottle.id) { _, _ in
+            savedFlash = false
         }
     }
 
@@ -136,9 +144,9 @@ struct NoteReadingView: View {
     private var actionRow: some View {
         VStack(spacing: 12) {
             InkButton(
-                title: isSaved ? "Added to tidepool" : "Add to tidepool",
+                title: "Add to tidepool",
                 variant: .outline,
-                isEnabled: !isSaved,
+                isEnabled: !appState.isSelectedBottleSaved,
                 isFullWidth: true,
                 action: handleSave
             )
@@ -172,12 +180,6 @@ struct NoteReadingView: View {
         }
     }
 
-    // MARK: - Derived
-
-    private var isSaved: Bool {
-        appState.isSelectedBottleSaved || savedFlash
-    }
-
     // MARK: - Actions
 
     private func handleBack() {
@@ -195,13 +197,15 @@ struct NoteReadingView: View {
     }
 
     private func handleSave() {
-        var bottle: Bottle = appState.getCurrentBottle()
-        //save bottle into memory
-        modelContext.insert(bottle)
-        try? modelContext.save()
-        
+        guard let bottle = appState.selectedBottle else { return }
+        guard !appState.isSelectedBottleSaved else { return }
+
         let didSave = appState.saveSelectedToShore(modelContext: modelContext)
         guard didSave else { return }
+
+        modelContext.insert(bottle)
+        try? modelContext.save()
+
         AppHaptics.success()
         withAnimation(AppMotion.standardSpring) {
             savedFlash = true

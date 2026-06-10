@@ -26,6 +26,8 @@ final class Bottle: Identifiable, Equatable {
     var y: CGFloat
     /// Rotation in degrees applied to the bottle illustration.
     var rotation: Double
+    /// Horizontal mirror for varied drift orientation.
+    var isFlipped: Bool
     /// Visual scale multiplier applied to the base bottle frame.
     var scale: CGFloat
     var isSaved: Bool
@@ -39,6 +41,7 @@ final class Bottle: Identifiable, Equatable {
         x: CGFloat,
         y: CGFloat,
         rotation: Double = 0,
+        isFlipped: Bool = false,
         scale: CGFloat = 1.0,
         isSaved: Bool = false,
         placeTag: String = ""
@@ -52,6 +55,7 @@ final class Bottle: Identifiable, Equatable {
         self.x = x
         self.y = y
         self.rotation = rotation
+        self.isFlipped = isFlipped
         self.scale = scale
         self.isSaved = isSaved
     }

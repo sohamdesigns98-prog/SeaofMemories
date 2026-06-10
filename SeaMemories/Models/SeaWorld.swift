@@ -67,8 +67,8 @@ enum SeaWorld {
 
     /// Allowed bottle variation. Slightly wider than before so the scatter
     /// feels more hand-thrown.
-    static let maxRotation: Double = 5.0
-    static let scaleRange: ClosedRange<CGFloat> = 0.90...1.05
+    static let maxRotation: Double = 18.0
+    static let scaleRange: ClosedRange<CGFloat> = 0.88...1.0
 
     /// Roughly this fraction of cells render no bottle, so the sea has natural
     /// pockets of empty water instead of feeling perfectly tiled.
@@ -120,8 +120,7 @@ enum SeaWorld {
         }
 
         let memory = memoryPool[Int(rng.next() % UInt64(memoryPool.count))]
-        let assetIndex = 1 + Int(rng.next() % 9)
-        let assetName = String(format: "bottle_%02d", assetIndex)
+        let assetName = BottleCatalog.assetName(from: &rng)
 
         let jx = (CGFloat(rng.next() % 200) / 100.0 - 1.0) * jitterX * layout.jitterXScale
         let jy = (CGFloat(rng.next() % 200) / 100.0 - 1.0) * jitterY * layout.jitterYScale
@@ -130,10 +129,11 @@ enum SeaWorld {
         let worldX = center.x + jx
         let worldY = center.y + jy
 
-        let rotationSteps = UInt64(layout.maxRotation * 20) + 1
-        let rotation =
-            Double(Int(rng.next() % rotationSteps)) / 10.0 - layout.maxRotation
-            + layout.rotationBias
+        let orientation = BottleCatalog.orientation(
+            from: &rng,
+            maxRotation: layout.maxRotation,
+            bias: layout.rotationBias
+        )
         let scaleSteps = UInt64((layout.scaleRange.upperBound - layout.scaleRange.lowerBound) * 100) + 1
         let scale = layout.scaleRange.lowerBound + CGFloat(rng.next() % scaleSteps) / 100.0
 
@@ -147,7 +147,8 @@ enum SeaWorld {
             tag: memory.tag,
             x: worldX,
             y: worldY,
-            rotation: rotation,
+            rotation: orientation.rotation,
+            isFlipped: orientation.isFlipped,
             scale: scale
         )
     }

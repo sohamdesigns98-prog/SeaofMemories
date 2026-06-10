@@ -75,8 +75,27 @@ final class AppState {
     
     /// Backend sync — set by `ContentView` after launch.
     var backend: BackendCoordinator?
-    
+
+    /// Brief copy shown after casting a bottle; replaces the drifting count line.
+    var bottleCountFeedback: String?
+
+    private var bottleCountFeedbackTask: Task<Void, Never>?
+
     init() {}
+
+    // MARK: - Sea bottle count
+
+    var seaBottleCount: Int {
+        MemoryStore.all.count + writtenBottles.count
+    }
+
+    var seaBottleCountLine: String {
+        if let bottleCountFeedback {
+            return bottleCountFeedback
+        }
+        let count = seaBottleCount
+        return count == 1 ? "1 bottle drifting" : "\(count) bottles drifting"
+    }
     
     // MARK: - Wander
     
@@ -336,15 +355,15 @@ final class AppState {
         let jx = CGFloat.random(in: -SeaWorld.jitterX...SeaWorld.jitterX)
         let jy = CGFloat.random(in: -SeaWorld.jitterY...SeaWorld.jitterY)
         
-        let assetPool = (1...9).map { String(format: "bottle_%02d", $0) }
         return Bottle(
-            assetName: assetPool.randomElement() ?? "bottle_01",
+            assetName: BottleCatalog.randomAsset(),
             title: title,
             body: body,
             tag: tag,
             x: center.x + jx,
             y: center.y + jy,
             rotation: Double.random(in: -SeaWorld.maxRotation...SeaWorld.maxRotation),
+            isFlipped: Bool.random(),
             scale: CGFloat.random(in: SeaWorld.scaleRange),
             placeTag: placeTag
         )
@@ -355,17 +374,26 @@ final class AppState {
     func commitCastBottle(_ bottle: Bottle) -> Bool {
         guard !writtenBottles.contains(where: { $0.id == bottle.id }) else { return false }
         writtenBottles.append(bottle)
+        showBottleJoinedFeedback()
         if let backend {
             Task {
                 await backend.persistCast(bottle, wanderSelection: selectedWanderSelection)
             }
         }
-//        print("bottle had been yeeted with \(bottle.body) at \(bottle.tag) and \(bottle.placeTag)")
-        Task
-        {
+        Task {
             await FirestoreManager.newBottle(inputBottle: bottle)
         }
         return true
+    }
+
+    private func showBottleJoinedFeedback() {
+        bottleCountFeedbackTask?.cancel()
+        bottleCountFeedback = "+1 bottle joined the sea"
+        bottleCountFeedbackTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            bottleCountFeedback = nil
+        }
     }
 
     var cameraWorldCenter: CGPoint {
