@@ -12,6 +12,7 @@ enum WanderMode: Equatable, Hashable {
     case time
     case place
     case emotion
+    case surprise
 }
 
 struct PlaceOption: Identifiable, Equatable, Hashable {
@@ -40,12 +41,14 @@ enum WanderSelection: Equatable, Hashable {
     case time(String)
     case place(PlaceOption)
     case emotion(String)
+    case surprise
 
     var mode: WanderMode {
         switch self {
-        case .time:    return .time
-        case .place:   return .place
-        case .emotion: return .emotion
+        case .time:      return .time
+        case .place:     return .place
+        case .emotion:   return .emotion
+        case .surprise:  return .surprise
         }
     }
 
@@ -54,6 +57,7 @@ enum WanderSelection: Equatable, Hashable {
         case .time(let year):        return year
         case .place(let place):      return place.name
         case .emotion(let emotion):  return emotion
+        case .surprise:              return "surprise me"
         }
     }
 
@@ -66,38 +70,44 @@ enum WanderSelection: Equatable, Hashable {
             return "\(place.name) shore"
         case .emotion(let emotion):
             return "following \(emotion)"
+        case .surprise:
+            return "every bottle"
         }
     }
 
     var wanderingBasedOnMessage: String {
         switch mode {
-        case .time:    return "wandering based on time"
-        case .place:   return "wandering based on place"
-        case .emotion: return "wandering based on emotion"
+        case .time:      return "wandering based on time"
+        case .place:     return "wandering based on place"
+        case .emotion:   return "wandering based on emotion"
+        case .surprise:  return "wandering with no filter"
         }
     }
 
     var seaLayoutSeed: UInt64 {
         switch mode {
-        case .time:    return 0x74696D655F736561
-        case .place:   return 0x706C616365735F73
-        case .emotion: return 0x656D6F74696F6E5F
+        case .time:      return 0x74696D655F736561
+        case .place:     return 0x706C616365735F73
+        case .emotion:   return 0x656D6F74696F6E5F
+        case .surprise:  return 0x7375727072697365
         }
     }
 
     var defaultSeaCameraOffset: CGSize {
         switch mode {
-        case .time:    return .zero
-        case .place:   return CGSize(width: 90, height: -50)
-        case .emotion: return CGSize(width: -70, height: 65)
+        case .time:      return .zero
+        case .place:     return CGSize(width: 90, height: -50)
+        case .emotion:   return CGSize(width: -70, height: 65)
+        case .surprise:  return .zero
         }
     }
 
     var illustrationName: String {
         switch mode {
-        case .time:    return WanderToggle.time.rawValue
-        case .place:   return WanderToggle.places.rawValue
-        case .emotion: return WanderToggle.emotion.rawValue
+        case .time:      return WanderToggle.time.rawValue
+        case .place:     return WanderToggle.places.rawValue
+        case .emotion:   return WanderToggle.emotion.rawValue
+        case .surprise:  return WanderToggle.surpriseMe.rawValue
         }
     }
 }
@@ -106,16 +116,24 @@ enum WanderToggle: String, CaseIterable, Identifiable {
     case time = "Time"
     case places = "Places"
     case emotion = "Emotion"
+    case surpriseMe = "surprise"
 
     var id: String { rawValue }
     var imageName: String { rawValue }
-    var label: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .surpriseMe: return "surprise me"
+        default:          return rawValue
+        }
+    }
 
     var mode: WanderMode {
         switch self {
-        case .time:    return .time
-        case .places:  return .place
-        case .emotion: return .emotion
+        case .time:       return .time
+        case .places:     return .place
+        case .emotion:    return .emotion
+        case .surpriseMe: return .surprise
         }
     }
 
@@ -186,9 +204,10 @@ enum WanderCatalog {
 
     static func defaultSelection(for mode: WanderMode) -> WanderSelection {
         switch mode {
-        case .time:    return .time(defaultYear)
-        case .place:   return .place(openSea)
-        case .emotion: return .emotion(defaultEmotion)
+        case .time:      return .time(defaultYear)
+        case .place:     return .place(openSea)
+        case .emotion:   return .emotion(defaultEmotion)
+        case .surprise:  return .surprise
         }
     }
 }

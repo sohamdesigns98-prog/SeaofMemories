@@ -152,6 +152,19 @@ enum AppLayout {
 
     /// Minimum tap target side for icon-only buttons.
     static let iconHitTarget: CGFloat = 32
+
+    /// Shared top navigation chrome — matches `NoteReadingView` placement.
+    static let topBarHorizontalPadding = screenHorizontalPadding - 8
+    static let topBarTopPadding: CGFloat = 4
+    static let topBarContentHeight: CGFloat = iconHitTarget
+
+    static func topBarEdgePadding(safeAreaTop: CGFloat) -> CGFloat {
+        safeAreaTop + topBarTopPadding
+    }
+
+    static func topBarReservedHeight(safeAreaTop: CGFloat) -> CGFloat {
+        topBarEdgePadding(safeAreaTop: safeAreaTop) + topBarContentHeight
+    }
 }
 
 enum AppSpacing {

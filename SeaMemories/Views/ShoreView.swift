@@ -34,25 +34,42 @@ struct TidepoolView: View {
     }
 
     var body: some View {
-        ZStack {
-            AppColors.seaBlue
-                .ignoresSafeArea()
+        VStack(spacing: 0) {
+            AppTopBar {
+                InkIconButton(
+                    systemName: "chevron.left",
+                    label: "Back",
+                    tint: AppColors.whiteInk.opacity(0.75),
+                    action: {
+                        AppHaptics.light()
+                        withAnimation(AppMotion.standardSpring) {
+                            appState.goBack()
+                        }
+                    }
+                )
+            } trailing: {
+                Color.clear
+                    .frame(width: AppLayout.iconHitTarget, height: AppLayout.iconHitTarget)
+                    .accessibilityHidden(true)
+            }
+
+            titleSection
 
             GeometryReader { proxy in
-                VStack(spacing: 0) {
-                    topSection
-                    Spacer(minLength: 0)
-                    bottomTabBar
-                        .padding(.bottom, 20)
+                ZStack {
+                    paperStackArea
+                        .position(
+                            x: proxy.size.width / 2,
+                            y: proxy.size.height * 0.45
+                        )
                 }
-
-                paperStackArea
-                    .position(
-                        x: proxy.size.width / 2,
-                        y: proxy.size.height * 0.45
-                    )
             }
+
+            bottomTabBar
+                .padding(.bottom, 20)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppColors.seaBlue.ignoresSafeArea())
         .onAppear {
             currentIndex = lastSavedIndex
         }
@@ -91,43 +108,18 @@ struct TidepoolView: View {
 
     // MARK: - Top section
 
-    private var topSection: some View {
-        ZStack(alignment: .top) {
-            VStack(spacing: 6) {
-                Text("Tidepool")
-                    .font(AppFonts.logo)
-                    .foregroundStyle(Color.white)
+    private var titleSection: some View {
+        VStack(spacing: 6) {
+            Text("Tidepool")
+                .font(AppFonts.logo)
+                .foregroundStyle(Color.white)
 
-                Text("NOTES YOU KEPT")
-                    .font(AppFonts.caption)
-                    .tracking(2.5)
-                    .foregroundStyle(Color.white.opacity(0.55))
-            }
-            .frame(maxWidth: .infinity)
-
-            HStack(alignment: .center) {
-                backButton
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, AppLayout.screenHorizontalPadding)
+            Text("NOTES YOU KEPT")
+                .font(AppFonts.caption)
+                .tracking(2.5)
+                .foregroundStyle(Color.white.opacity(0.55))
         }
-        .padding(.top, 56)
-    }
-
-    private var backButton: some View {
-        Button {
-            AppHaptics.light()
-            withAnimation(AppMotion.standardSpring) {
-                appState.goBack()
-            }
-        } label: {
-            Image(systemName: "arrow.left")
-                .font(AppFonts.body)
-                .foregroundStyle(Color.white.opacity(0.8))
-                .frame(width: 44, height: 44)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back")
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Paper stack

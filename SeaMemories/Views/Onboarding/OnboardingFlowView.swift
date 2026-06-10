@@ -157,8 +157,8 @@ struct OnboardingFlowView: View {
                 )
                 Spacer()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, max(topInset + 8, 12))
+            .padding(.horizontal, AppLayout.topBarHorizontalPadding)
+            .padding(.top, AppLayout.topBarEdgePadding(safeAreaTop: topInset))
             Spacer()
         }
     }

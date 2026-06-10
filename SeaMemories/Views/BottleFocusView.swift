@@ -172,34 +172,21 @@ struct BottleFocusView: View {
     // MARK: - Chrome
 
     private var topBar: some View {
-        HStack {
-            Button(action: handleBack) {
-                Text("← Back to sea")
-                    .font(AppFonts.body)
-                    .foregroundStyle(.white.opacity(0.85))
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 4)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Back to sea")
-
-            Spacer()
-
-            Button(action: handleOpenShore) {
-                HStack(spacing: 4) {
-                    Text("Tidepool")
-                    Text("→")
-                }
-                .font(AppFonts.body)
-                .foregroundStyle(.white.opacity(0.85))
-                .padding(.vertical, 8)
-                .padding(.horizontal, 4)
-            }
-            .buttonStyle(.plain)
+        AppTopBar {
+            InkIconButton(
+                systemName: "chevron.left",
+                label: "Back to sea",
+                tint: AppColors.whiteInk.opacity(0.75),
+                action: handleBack
+            )
+        } trailing: {
+            InkTextNavLink(
+                title: "Tidepool",
+                tint: AppColors.whiteInk.opacity(0.85),
+                action: handleOpenShore
+            )
             .accessibilityLabel("Open tidepool")
         }
-        .padding(.horizontal, AppLayout.screenHorizontalPadding)
-        .padding(.top, 8)
     }
 
     // MARK: - Actions

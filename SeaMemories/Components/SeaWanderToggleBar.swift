@@ -27,9 +27,9 @@ struct SeaWanderToggleBar: View {
         static let iconHeight: CGFloat = 22
         static let innerPadding: CGFloat = 3
 
-        static var barWidth: CGFloat {
-            CGFloat(3) * segmentWidth
-                + 2 * segmentSpacing
+        static func barWidth(segmentCount: Int) -> CGFloat {
+            CGFloat(segmentCount) * segmentWidth
+                + CGFloat(max(segmentCount - 1, 0)) * segmentSpacing
                 + 2 * innerPadding
         }
     }
@@ -45,7 +45,7 @@ struct SeaWanderToggleBar: View {
             RoundedRectangle(cornerRadius: Metrics.trackCornerRadius, style: .continuous)
                 .fill(AppColors.whiteInk.opacity(0.14))
         )
-        .frame(width: Metrics.barWidth, height: Metrics.trackHeight)
+        .frame(width: Metrics.barWidth(segmentCount: items.count), height: Metrics.trackHeight)
     }
 
     private func toggleSegment(for item: WanderToggle, isSelected: Bool) -> some View {

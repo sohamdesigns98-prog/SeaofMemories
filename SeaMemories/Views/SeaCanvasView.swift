@@ -18,6 +18,9 @@ struct SeaCanvasView: View {
 
     private let viewportPadding: CGFloat = 240
     private let longPressOpenDuration: Double = 0.65
+    private let selectionAutoResetDelay: Duration = .seconds(3)
+
+    @State private var selectionResetTask: Task<Void, Never>?
 
     let seaSize: CGSize
     var onPanActivity: (() -> Void)? = nil
@@ -66,6 +69,28 @@ struct SeaCanvasView: View {
         .onChange(of: isInFocusPhase) { _, inFocus in
             onFocusPhaseChange?(inFocus)
         }
+        .onChange(of: selectedBottleID) { _, newID in
+            if newID != nil, holdingBottleID == nil, openedBottleID == nil {
+                scheduleSelectionAutoReset()
+            } else {
+                cancelSelectionAutoReset()
+            }
+        }
+        .onChange(of: holdingBottleID) { _, holding in
+            if holding != nil {
+                cancelSelectionAutoReset()
+            } else if selectedBottleID != nil, openedBottleID == nil {
+                scheduleSelectionAutoReset()
+            }
+        }
+        .onChange(of: openedBottleID) { _, opened in
+            if opened != nil {
+                cancelSelectionAutoReset()
+            }
+        }
+        .onDisappear {
+            cancelSelectionAutoReset()
+        }
     }
 
     // MARK: - Background
@@ -75,9 +100,7 @@ struct SeaCanvasView: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 guard openedBottleID == nil, holdingBottleID == nil else { return }
-                withAnimation(AppMotion.standardSpring) {
-                    selectedBottleID = nil
-                }
+                clearBottleSelection()
             }
     }
 
@@ -243,6 +266,7 @@ struct SeaCanvasView: View {
         DragGesture(minimumDistance: 6)
             .onChanged { _ in
                 guard openedBottleID == nil, holdingBottleID == nil else { return }
+                clearBottleSelection()
                 onPanActivity?()
             }
             .updating($dragOffset) { value, state, _ in
@@ -301,8 +325,35 @@ struct SeaCanvasView: View {
     private func dismissOpenedBottle() {
         withAnimation(AppMotion.standardSpring) {
             clearSeaOverlayState()
-            selectedBottleID = nil
+            clearBottleSelection()
             appState.selectedBottle = nil
+        }
+    }
+
+    private func scheduleSelectionAutoReset() {
+        cancelSelectionAutoReset()
+        selectionResetTask = Task { @MainActor in
+            try? await Task.sleep(for: selectionAutoResetDelay)
+            guard !Task.isCancelled else { return }
+            clearBottleSelectionIfIdle()
+        }
+    }
+
+    private func cancelSelectionAutoReset() {
+        selectionResetTask?.cancel()
+        selectionResetTask = nil
+    }
+
+    private func clearBottleSelectionIfIdle() {
+        guard openedBottleID == nil, holdingBottleID == nil else { return }
+        clearBottleSelection()
+    }
+
+    private func clearBottleSelection() {
+        cancelSelectionAutoReset()
+        guard selectedBottleID != nil else { return }
+        withAnimation(AppMotion.standardSpring) {
+            selectedBottleID = nil
         }
     }
 
@@ -316,7 +367,7 @@ struct SeaCanvasView: View {
 
     private func resetSeaSelectionState() {
         withAnimation(AppMotion.standardSpring) {
-            selectedBottleID = nil
+            clearBottleSelection()
             clearSeaOverlayState()
         }
     }

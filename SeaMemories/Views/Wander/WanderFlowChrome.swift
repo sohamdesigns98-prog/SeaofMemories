@@ -8,7 +8,7 @@
 import SwiftUI
 
 func wanderTopBar(onBack: @escaping () -> Void) -> some View {
-    HStack {
+    AppTopBar {
         InkIconButton(
             systemName: "chevron.left",
             label: "Back",
@@ -18,8 +18,7 @@ func wanderTopBar(onBack: @escaping () -> Void) -> some View {
                 onBack()
             }
         )
-        Spacer()
+    } trailing: {
+        EmptyView()
     }
-    .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
-    .padding(.top, 8)
 }

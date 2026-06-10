@@ -2,7 +2,7 @@
 //  WanderChoiceView.swift
 //  SeaMemories
 //
-//  How do you want to wander? — icon carousel, then tune before entering the sea.
+//  How do you want to wander? — horizontal slider, then tune before entering the sea.
 //
 
 import SwiftUI
@@ -18,6 +18,7 @@ struct WanderChoiceView: View {
     @Environment(AppState.self) private var appState
     @State private var step: WanderEntryStep = .modeChoice
     @State private var selectedIndex: Int = 0
+    @State private var isHelpPresented = false
 
     var body: some View {
         Group {
@@ -33,6 +34,9 @@ struct WanderChoiceView: View {
             }
         }
         .animation(AppMotion.standardSpring, value: stepKey)
+        .sheet(isPresented: $isHelpPresented) {
+            SeaHelpSheet()
+        }
     }
 
     private var stepKey: String {
@@ -46,10 +50,20 @@ struct WanderChoiceView: View {
 
     private var modeChoiceScene: some View {
         VStack(spacing: 0) {
-            wanderTopBar {
-                withAnimation(AppMotion.standardSpring) {
-                    appState.revisitOnboarding()
-                }
+            AppTopBar {
+                Color.clear
+                    .frame(width: AppLayout.iconHitTarget, height: AppLayout.iconHitTarget)
+                    .accessibilityHidden(true)
+            } trailing: {
+                InkIconButton(
+                    systemName: "questionmark.circle",
+                    label: "How to use the sea",
+                    tint: AppColors.whiteInk.opacity(0.75),
+                    action: {
+                        AppHaptics.light()
+                        isHelpPresented = true
+                    }
+                )
             }
 
             Text("How do you\nwant to wander?")
@@ -73,9 +87,14 @@ struct WanderChoiceView: View {
     private func selectWander(_ toggle: WanderToggle) {
         withAnimation(AppMotion.standardSpring) {
             switch toggle.mode {
-            case .time:    step = .time
-            case .place:   step = .place
-            case .emotion: step = .emotion
+            case .time:
+                step = .time
+            case .place:
+                step = .place
+            case .emotion:
+                step = .emotion
+            case .surprise:
+                appState.completeWanderChoice(mode: .surprise, selection: .surprise)
             }
         }
     }

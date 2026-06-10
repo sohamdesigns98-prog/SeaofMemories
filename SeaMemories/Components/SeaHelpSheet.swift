@@ -24,8 +24,9 @@ struct SeaHelpSheet: View {
             AppColors.paper.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                HStack {
-                    Spacer()
+                AppTopBar {
+                    EmptyView()
+                } trailing: {
                     InkIconButton(
                         systemName: "xmark",
                         label: "Close",
@@ -33,8 +34,6 @@ struct SeaHelpSheet: View {
                         action: { dismiss() }
                     )
                 }
-                .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
-                .padding(.top, 8)
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 20) {

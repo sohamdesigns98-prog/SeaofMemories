@@ -197,10 +197,14 @@ final class AppState {
     
     func openShore() {
         switch screenStack.last {
+        case .shore?:
+            return
         case .bottleFocus?, .noteReading?:
             pushScreen(.shore)
+        case .home?:
+            pushScreen(.shore)
         default:
-            screenStack = [.home, .bottleFocus, .shore]
+            screenStack = [.home, .shore]
         }
     }
     

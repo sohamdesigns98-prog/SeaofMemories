@@ -182,14 +182,14 @@ struct WriteBottleView: View {
     // MARK: - Shared chrome
 
     private func topBar(onBack: @escaping () -> Void) -> some View {
-        HStack {
+        AppTopBar {
             InkIconButton(
                 systemName: "chevron.left",
                 label: "Back",
                 tint: AppColors.whiteInk.opacity(0.75),
                 action: onBack
             )
-            Spacer()
+        } trailing: {
             if step == .compose {
                 Text("\(text.count)/\(maxCharacters)")
                     .font(AppFonts.caption)
@@ -198,8 +198,6 @@ struct WriteBottleView: View {
                     .padding(.trailing, 8)
             }
         }
-        .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
-        .padding(.top, 8)
     }
 
     private var paperEditor: some View {

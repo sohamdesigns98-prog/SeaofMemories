@@ -109,38 +109,28 @@ struct NoteReadingView: View {
     }
 
     private var topBar: some View {
-        HStack {
+        AppTopBar {
             InkIconButton(
                 systemName: "chevron.left",
                 label: "Back",
                 tint: AppColors.mutedGray,
                 action: handleBack
             )
-            Spacer()
-            if savedFlash {
-                Text("Added to tidepool.")
-                    .font(AppFonts.caption)
-                    .tracking(0.4)
-                    .foregroundStyle(AppColors.inkBlue.opacity(0.65))
-                    .transition(.opacity)
-            }
-            if appState.noteOrigin != .shore {
-                Button(action: handleOpenTidepool) {
-                    HStack(spacing: 4) {
-                        Text("Tidepool")
-                        Text("→")
-                    }
-                    .font(AppFonts.body)
-                    .foregroundStyle(AppColors.inkBlue.opacity(0.85))
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 4)
+        } trailing: {
+            HStack(spacing: 8) {
+                if savedFlash {
+                    Text("Added to tidepool.")
+                        .font(AppFonts.caption)
+                        .tracking(0.4)
+                        .foregroundStyle(AppColors.inkBlue.opacity(0.65))
+                        .transition(.opacity)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open tidepool")
+                if appState.noteOrigin != .shore {
+                    InkTextNavLink(title: "Tidepool", action: handleOpenTidepool)
+                        .accessibilityLabel("Open tidepool")
+                }
             }
         }
-        .padding(.horizontal, AppLayout.screenHorizontalPadding - 8)
-        .padding(.top, 4)
     }
 
     private var actionRow: some View {

@@ -247,6 +247,16 @@ enum SeaWorld {
                 scaleRange: 0.90...1.08,
                 emptyProbability: 0.09
             )
+        case .surprise:
+            return WanderLayoutProfile(
+                seed: selection.seaLayoutSeed,
+                maxRotation: maxRotation,
+                rotationBias: 0,
+                jitterXScale: 1,
+                jitterYScale: 1,
+                scaleRange: scaleRange,
+                emptyProbability: emptyChunkProbability
+            )
         }
     }
 

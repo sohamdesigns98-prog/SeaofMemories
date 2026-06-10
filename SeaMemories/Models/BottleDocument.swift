@@ -102,6 +102,8 @@ struct BottleDocument: Codable, Equatable {
         case .emotion:
             if case .emotion(let emotion) = selection { return [emotion] }
             return [bottle.tag]
+        case .surprise:
+            return []
         }
     }
 }

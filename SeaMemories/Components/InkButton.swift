@@ -104,6 +104,76 @@ struct InkIconButton: View {
     }
 }
 
+// MARK: - Sea nav link (chevron + label)
+
+struct InkSeaNavButton: View {
+    enum ChevronPlacement {
+        case leading
+        case trailing
+    }
+
+    let title: String
+    var chevron: ChevronPlacement
+    var tint: Color = AppColors.whiteInk.opacity(0.85)
+    let action: () -> Void
+
+    private let chevronTextSpacing: CGFloat = 2
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: chevronTextSpacing) {
+                if chevron == .leading {
+                    chevronImage(systemName: "chevron.left")
+                }
+                Text(title)
+                    .font(AppFonts.body)
+                if chevron == .trailing {
+                    chevronImage(systemName: "chevron.right")
+                }
+            }
+            .foregroundStyle(tint)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 4)
+        }
+        .buttonStyle(InkButtonPressStyle())
+    }
+
+    private func chevronImage(systemName: String) -> some View {
+        Image(systemName: systemName)
+            .font(.system(size: 13, weight: .regular))
+    }
+}
+
+// MARK: - Text nav link
+
+struct InkTextNavLink: View {
+    let title: String
+    var showsLeadingChevron: Bool = false
+    var showsTrailingArrow: Bool = true
+    var tint: Color = AppColors.inkBlue.opacity(0.85)
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                if showsLeadingChevron {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 13, weight: .regular))
+                }
+                Text(title)
+                if showsTrailingArrow {
+                    Text("→")
+                }
+            }
+            .font(AppFonts.body)
+            .foregroundStyle(tint)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 4)
+        }
+        .buttonStyle(InkButtonPressStyle())
+    }
+}
+
 #Preview {
     VStack(spacing: 20) {
         ZStack {

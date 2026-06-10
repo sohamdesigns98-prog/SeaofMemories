@@ -48,6 +48,8 @@ enum MemoryPool {
 
         let filtered: [Memory]
         switch selection {
+        case .surprise:
+            filtered = memories
         case .time(let year):
             filtered = memories.filter { matchesTime($0, year: year) }
         case .emotion(let emotion):
