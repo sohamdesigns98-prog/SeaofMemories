@@ -105,7 +105,7 @@ struct WriteBottleView: View {
                 )
                 .padding(.bottom, 8)
 
-                Text("add your story")
+                Text("What's your story?")
                     .font(AppFonts.logo)
                     .foregroundStyle(AppColors.whiteInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -830,9 +830,19 @@ struct WriteBottleView: View {
     }
 }
 
+private struct WriteBottlePreviewContainer: View {
+    private let state: AppState = {
+        let state = AppState()
+        state.selectedWanderSelection = .emotion("nostalgia")
+        return state
+    }()
+
+    var body: some View {
+        WriteBottleView()
+            .environment(state)
+    }
+}
+
 #Preview {
-    let state = AppState()
-    state.selectedWanderSelection = .emotion
-    return WriteBottleView()
-        .environment(state)
+    WriteBottlePreviewContainer()
 }

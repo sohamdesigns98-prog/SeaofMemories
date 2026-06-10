@@ -57,7 +57,7 @@ enum WanderSelection: Equatable, Hashable {
         case .time(let year):        return year
         case .place(let place):      return place.name
         case .emotion(let emotion):  return emotion
-        case .surprise:              return "surprise me"
+        case .surprise:              return "Just Wander"
         }
     }
 
@@ -123,7 +123,7 @@ enum WanderToggle: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .surpriseMe: return "surprise me"
+        case .surpriseMe: return "Just Wander"
         default:          return rawValue
         }
     }
