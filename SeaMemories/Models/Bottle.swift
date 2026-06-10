@@ -31,6 +31,8 @@ final class Bottle: Identifiable, Equatable {
     /// Visual scale multiplier applied to the base bottle frame.
     var scale: CGFloat
     var isSaved: Bool
+    /// When the note was saved to the tidepool, if applicable.
+    var savedAt: Date?
 
     init(
         id: UUID = UUID(),
@@ -44,7 +46,8 @@ final class Bottle: Identifiable, Equatable {
         isFlipped: Bool = false,
         scale: CGFloat = 1.0,
         isSaved: Bool = false,
-        placeTag: String = ""
+        placeTag: String = "",
+        savedAt: Date? = nil
     ) {
         self.id = id
         self.assetName = assetName
@@ -58,6 +61,7 @@ final class Bottle: Identifiable, Equatable {
         self.isFlipped = isFlipped
         self.scale = scale
         self.isSaved = isSaved
+        self.savedAt = savedAt
     }
 }
 

@@ -67,10 +67,7 @@ struct FloatingBottleView: View {
             TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
                 let swim = OceanSwimMotion.sample(
                     at: timeline.date.timeIntervalSinceReferenceDate,
-                    phase: phase,
-                    verticalScale: 0.85,
-                    horizontalScale: 0.9,
-                    rotationScale: 0.85
+                    phase: phase
                 )
                 bottleVisual(swim: isPressing ? .init(x: 0, y: 0, rotation: 0) : swim)
             }
@@ -89,6 +86,9 @@ struct FloatingBottleView: View {
             .bottleLineArtGlow(intensity: holdGlowIntensity)
             .rotationEffect(.degrees(bottle.rotation + wiggleRotation + swim.rotation))
             .offset(x: swim.x, y: swim.y)
+            .transaction { transaction in
+                transaction.animation = nil
+            }
             .contentShape(Rectangle())
             .onTapGesture {
                 if !isSelected {

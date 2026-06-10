@@ -157,11 +157,13 @@ struct SeaCanvasView: View {
                         longPressDuration: longPressOpenDuration
                     )
                     .scaleEffect(scale(for: bottle, isSelected: isSelected, isHolding: isHolding))
-                    .opacity(opacity(for: bottle, hasSelection: hasSelection, inFocus: inFocus))
-                    .zIndex(isHolding || isSelected ? 2 : 1)
-                    .animation(AppMotion.standardSpring, value: selectedBottleID)
+                    .animation(AppMotion.standardSpring, value: isSelected)
+                    .animation(AppMotion.standardSpring, value: isHolding)
                     .animation(.easeOut(duration: 0.2), value: holdProgress)
-                    .animation(AppMotion.standardSpring, value: openedBottleID)
+                    .opacity(opacity(for: bottle, hasSelection: hasSelection, inFocus: inFocus))
+                    .animation(AppMotion.quickEase, value: selectedBottleID)
+                    .animation(AppMotion.quickEase, value: openedBottleID)
+                    .zIndex(isHolding || isSelected ? 2 : 1)
                 }
             }
         }

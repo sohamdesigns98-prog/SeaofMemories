@@ -294,6 +294,8 @@ final class AppState {
         guard var bottle = selectedBottle else { return false }
         guard !savedBottles.contains(where: { $0.id == bottle.id }) else { return false }
         bottle.isSaved = true
+        bottle.savedAt = Date()
+        selectedBottle = bottle
         savedBottles.append(bottle)
         if let backend {
             Task {
@@ -319,6 +321,15 @@ final class AppState {
     var isSelectedBottleSaved: Bool {
         guard let id = selectedBottle?.id else { return false }
         return savedBottles.contains(where: { $0.id == id })
+    }
+
+    func removeFromTidepool(_ bottle: Bottle, modelContext: ModelContext) {
+        savedBottles.removeAll { $0.id == bottle.id }
+        bottle.isSaved = false
+        bottle.savedAt = nil
+        modelContext.delete(bottle)
+        try? modelContext.save()
+        goBack()
     }
     
     func nextCastBottle(

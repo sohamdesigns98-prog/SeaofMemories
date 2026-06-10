@@ -67,7 +67,7 @@ enum SeaWorld {
 
     /// Allowed bottle variation. Slightly wider than before so the scatter
     /// feels more hand-thrown.
-    static let maxRotation: Double = 18.0
+    static let maxRotation: Double = 28.0
     static let scaleRange: ClosedRange<CGFloat> = 0.88...1.0
 
     /// Roughly this fraction of cells render no bottle, so the sea has natural
@@ -221,7 +221,7 @@ enum SeaWorld {
         case .time:
             return WanderLayoutProfile(
                 seed: selection.seaLayoutSeed,
-                maxRotation: 8,
+                maxRotation: 22,
                 rotationBias: 0,
                 jitterXScale: 1,
                 jitterYScale: 1,
@@ -231,8 +231,8 @@ enum SeaWorld {
         case .place:
             return WanderLayoutProfile(
                 seed: selection.seaLayoutSeed,
-                maxRotation: 16,
-                rotationBias: 14,
+                maxRotation: 26,
+                rotationBias: 0,
                 jitterXScale: 1.38,
                 jitterYScale: 0.82,
                 scaleRange: 0.88...1.02,
@@ -241,8 +241,8 @@ enum SeaWorld {
         case .emotion:
             return WanderLayoutProfile(
                 seed: selection.seaLayoutSeed,
-                maxRotation: 24,
-                rotationBias: -12,
+                maxRotation: 30,
+                rotationBias: 0,
                 jitterXScale: 0.88,
                 jitterYScale: 1.28,
                 scaleRange: 0.90...1.08,

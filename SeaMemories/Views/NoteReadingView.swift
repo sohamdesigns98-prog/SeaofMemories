@@ -2,8 +2,7 @@
 //  NoteReadingView.swift
 //  SeaMemories
 //
-//  The reading moment: warm paper, rolled note, typewriter body, and
-//  bottle-note actions — add to tidepool or let it drift.
+//  The reading moment: warm paper, bottle, Publico title, and note actions.
 //
 
 import SwiftUI
@@ -14,9 +13,9 @@ struct NoteReadingView: View {
     @Environment(AppState.self) private var appState
     @State private var savedFlash: Bool = false
     @Environment(\.modelContext) private var modelContext
+    @State private var showRemoveConfirmation: Bool = false
 
-
-    private let rolledNoteHeight: CGFloat = 58
+    private let bottleHeight: CGFloat = 58
 
     var body: some View {
         ZStack {
@@ -27,7 +26,68 @@ struct NoteReadingView: View {
             } else {
                 missingBottleFallback
             }
+
+            if showRemoveConfirmation {
+                removeConfirmationOverlay
+            }
         }
+        .animation(AppMotion.standardSpring, value: showRemoveConfirmation)
+    }
+
+    private var removeConfirmationOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.25)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    withAnimation(AppMotion.standardSpring) {
+                        showRemoveConfirmation = false
+                    }
+                }
+
+            VStack(spacing: 16) {
+                Text("Remove from tidepool?")
+                    .font(AppFonts.noteTitle)
+                    .foregroundStyle(AppColors.inkBlue)
+                    .multilineTextAlignment(.center)
+
+                Text("Are you sure? This note will leave your tidepool.")
+                    .font(AppFonts.body)
+                    .foregroundStyle(AppColors.mutedGray)
+                    .multilineTextAlignment(.center)
+
+                HStack(spacing: 12) {
+                    InkButton(
+                        title: "Cancel",
+                        variant: .outline,
+                        isFullWidth: true
+                    ) {
+                        withAnimation(AppMotion.standardSpring) {
+                            showRemoveConfirmation = false
+                        }
+                    }
+                    InkButton(
+                        title: "Remove",
+                        variant: .outline,
+                        isFullWidth: true
+                    ) {
+                        withAnimation(AppMotion.standardSpring) {
+                            showRemoveConfirmation = false
+                        }
+                        handleRemoveFromTidepool()
+                    }
+                }
+            }
+            .padding(24)
+            .background(AppColors.paperSoft)
+            .clipShape(RoundedRectangle(cornerRadius: AppRadius.sheet, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: AppRadius.sheet, style: .continuous)
+                    .stroke(AppColors.borderLight, lineWidth: 1)
+            )
+            .padding(.horizontal, 40)
+            .transition(.opacity.combined(with: .scale(scale: 0.96)))
+        }
+        .accessibilityAddTraits(.isModal)
     }
 
     // MARK: - Content
@@ -38,21 +98,18 @@ struct NoteReadingView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 12) {
-                    Image("rolled_note")
-                        .resizable()
-                        .interpolation(.high)
-                        .aspectRatio(contentMode: .fit)
-                        .frame(height: rolledNoteHeight)
+                    BottleAssetView(assetName: bottle.assetName, tint: AppColors.inkDark)
+                        .frame(height: bottleHeight)
                         .padding(.top, 4)
                         .accessibilityHidden(true)
 
                     Text(bottle.title)
-                        .font(AppFonts.noteTitle)
+                        .font(AppFonts.logo)
                         .foregroundStyle(AppColors.inkBlue)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
 
-                    Text(bottle.tag)
+                    Text(displayEmotion(bottle.tag))
                         .font(AppFonts.caption)
                         .foregroundStyle(AppColors.mutedGray)
                         .tracking(0.4)
@@ -141,28 +198,39 @@ struct NoteReadingView: View {
         }
     }
 
+    @ViewBuilder
     private var actionRow: some View {
         VStack(spacing: 12) {
-            InkButton(
-                title: "Add to tidepool",
-                variant: .outline,
-                isEnabled: !appState.isSelectedBottleSaved,
-                isFullWidth: true,
-                action: handleSave
-            )
-            InkButton(
-                title: "Let it drift",
-                variant: .outline,
-                isFullWidth: true,
-                action: handleRelease
-            )
+            if appState.noteOrigin == .shore {
+                InkButton(
+                    title: "Remove from tidepool",
+                    variant: .outline,
+                    isFullWidth: true,
+                    action: { showRemoveConfirmation = true }
+                )
+            } else {
+                InkButton(
+                    title: showsSavedLabel ? "Added to tidepool" : "Add to tidepool",
+                    variant: .outline,
+                    isEnabled: !appState.isSelectedBottleSaved,
+                    isFullWidth: true,
+                    action: handleSave
+                )
+                InkButton(
+                    title: "Let it drift",
+                    variant: .outline,
+                    isFullWidth: true,
+                    action: handleRelease
+                )
+            }
         }
-        .frame(width: Metrics.actionButtonWidth)
+        .frame(width: appState.noteOrigin == .shore ? Metrics.shoreActionWidth : Metrics.actionButtonWidth)
         .padding(.bottom, 24)
     }
 
     private enum Metrics {
         static let actionButtonWidth: CGFloat = 165
+        static let shoreActionWidth: CGFloat = 220
     }
 
     private var missingBottleFallback: some View {
@@ -178,6 +246,16 @@ struct NoteReadingView: View {
                 appState.goHome()
             }
         }
+    }
+
+    // MARK: - Derived
+
+    private var showsSavedLabel: Bool {
+        appState.isSelectedBottleSaved || savedFlash
+    }
+
+    private func displayEmotion(_ tag: String) -> String {
+        tag.prefix(1).uppercased() + tag.dropFirst()
     }
 
     // MARK: - Actions
@@ -218,12 +296,43 @@ struct NoteReadingView: View {
             appState.releaseNote()
         }
     }
+
+    private func handleRemoveFromTidepool() {
+        guard let bottle = appState.selectedBottle else { return }
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            appState.removeFromTidepool(bottle, modelContext: modelContext)
+        }
+    }
 }
 
 #Preview {
-    let state = AppState()
-    state.selectedBottle = Bottle.previewSamples.first
-    state.setScreenStackForTesting([.home, .bottleFocus, .noteReading])
-    return NoteReadingView()
-        .environment(state)
+    NoteReadingView()
+        .environment(NoteReadingView.previewState())
+}
+
+#Preview("From shore") {
+    NoteReadingView()
+        .environment(NoteReadingView.previewStateFromShore())
+}
+
+private extension NoteReadingView {
+    static func previewState() -> AppState {
+        let state = AppState()
+        state.selectedBottle = Bottle.previewSamples.first
+        state.setScreenStackForTesting([.home, .bottleFocus, .noteReading])
+        return state
+    }
+
+    static func previewStateFromShore() -> AppState {
+        let state = AppState()
+        guard var bottle = Bottle.previewSamples.first else { return state }
+        bottle.isSaved = true
+        bottle.savedAt = Date()
+        bottle.placeTag = "Kirribilli"
+        state.savedBottles = [bottle]
+        state.setScreenStackForTesting([.home, .bottleFocus, .shore])
+        state.openNoteFromShore(bottle)
+        return state
+    }
 }

@@ -23,10 +23,10 @@ enum OceanSwimMotion {
         horizontalScale: CGFloat = 1,
         rotationScale: Double = 1
     ) -> Sample {
-        let p = time + phase * 12.0
-        let y = CGFloat(sin(p * 0.9)) * 5.5 * verticalScale
-        let x = CGFloat(sin(p * 0.65 + 1.35)) * 4 * horizontalScale
-        let rotation = sin(p * 0.52 + 0.75) * 3.2 * rotationScale
+        let p = time * 0.6 + phase * 14.0
+        let y = CGFloat(sin(p * 0.85)) * 8 * verticalScale
+        let x = CGFloat(sin(p * 0.58 + 1.35)) * 6 * horizontalScale
+        let rotation = sin(p * 0.48 + 0.75) * 5 * rotationScale
         return Sample(x: x, y: y, rotation: rotation)
     }
 }
