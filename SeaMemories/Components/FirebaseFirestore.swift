@@ -39,10 +39,9 @@ final class FirestoreManager
         {
             let ref = try await db.collection("notes").addDocument(data:
                 [
+                    "title": inputBottle.title,
                     "content": inputBottle.body,
                     "year": (Calendar(identifier: .gregorian).dateComponents([.year], from: .now).year)!,
-//                    "emotion": "TESTINGDATA",
-//                    "suburb": "TESTINGDATA"
                     "emotion": inputBottle.tag,
                     "suburb": inputBottle.placeTag
                     //currently commented out as the tags aren't suitable for the database and would be problematic. using dummy data here
@@ -84,7 +83,7 @@ final class FirestoreManager
             for document in snapshot.documents
             {
                 returnArray.append(MemoryPool.mem(
-                    document.documentID,
+                    document.data()["title"] as? String ?? "A story.",
                     document.data()["content"] as? String ?? "UNABLETOGETCONTENT",
                     tag: "DATABASETAG",
                     time: [document.data()["year"] as? String ?? "9999"],
