@@ -84,8 +84,8 @@ final class FirestoreManager
             {
                 returnArray.append(MemoryPool.mem(
                     document.data()["title"] as? String ?? "A story.",
-                    document.data()["content"] as? String ?? "UNABLETOGETCONTENT",
-                    tag: "DATABASETAG",
+                    document.data()["content"] as? String ?? "Content.",
+                    tag: " ",
                     time: [document.data()["year"] as? String ?? "9999"],
                     place: [document.data()["suburb"] as? String ?? "EARTH"],
                     feeling: [document.data()["emotion"] as? String ?? "EMOTION"]
