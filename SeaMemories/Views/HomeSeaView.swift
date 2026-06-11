@@ -67,6 +67,7 @@ struct HomeSeaView: View {
         }
         .animation(AppMotion.quickEase, value: showsHeaderChrome)
         .animation(AppMotion.standardSpring, value: isSeaFocused)
+        .animation(AppMotion.quickEase, value: appState.wanderSeaSubtitle)
         .animation(AppMotion.quickEase, value: appState.bottleCountFeedback)
         .background(AppColors.seaBlue.ignoresSafeArea())
         .onAppear {
@@ -80,8 +81,19 @@ struct HomeSeaView: View {
     private var headerChrome: some View {
         VStack(spacing: 0) {
             topChrome
+            wanderSubtitleLine
             bottleCountLine
         }
+    }
+
+    private var wanderSubtitleLine: some View {
+        Text(appState.wanderSeaSubtitle)
+            .font(AppFonts.caption)
+            .foregroundStyle(AppColors.whiteInk.opacity(0.55))
+            .tracking(0.4)
+            .frame(maxWidth: .infinity)
+            .frame(height: bottleCountLineHeight)
+            .padding(.top, 2)
     }
 
     private var bottleCountLine: some View {

@@ -162,13 +162,38 @@ enum WanderCatalog {
         isOpenSea: true
     )
 
-    static let mockPlaces: [PlaceOption] = [
-        PlaceOption(name: "Glebe Market", bottleCount: 23, moodSummary: "mostly bittersweet"),
-        PlaceOption(name: "Central Station", bottleCount: 14, moodSummary: "mostly goodbyes"),
-        PlaceOption(name: "Library Steps", bottleCount: 8, moodSummary: "quiet comfort"),
-        PlaceOption(name: "Newtown", bottleCount: 31, moodSummary: "nostalgia, first times, 3am"),
-        openSea
+    static let popularShores: [PlaceOption] = [
+        PlaceOption(name: "Sydney Opera House", bottleCount: 42, moodSummary: "mostly wonder"),
+        PlaceOption(name: "Circular Quay", bottleCount: 38, moodSummary: "mostly waiting"),
+        PlaceOption(name: "Bondi Beach", bottleCount: 36, moodSummary: "mostly joy"),
+        PlaceOption(name: "Darling Harbour", bottleCount: 34, moodSummary: "mostly excitement"),
+        PlaceOption(name: "The Rocks", bottleCount: 31, moodSummary: "mostly nostalgia"),
+        PlaceOption(name: "Sydney Harbour Bridge", bottleCount: 29, moodSummary: "mostly courage"),
+        PlaceOption(name: "Royal Botanic Garden", bottleCount: 27, moodSummary: "mostly calm"),
+        PlaceOption(name: "Hyde Park", bottleCount: 25, moodSummary: "quiet comfort"),
     ]
+
+    static let everydayShores: [PlaceOption] = [
+        PlaceOption(name: "Central Station", bottleCount: 33, moodSummary: "mostly goodbyes"),
+        PlaceOption(name: "Newtown", bottleCount: 30, moodSummary: "nostalgia, first times, 3am"),
+        PlaceOption(name: "Redfern", bottleCount: 24, moodSummary: "mostly change"),
+        PlaceOption(name: "Glebe Market", bottleCount: 23, moodSummary: "mostly bittersweet"),
+        PlaceOption(name: "Kirribilli", bottleCount: 21, moodSummary: "mostly longing"),
+        PlaceOption(name: "Lavender Bay", bottleCount: 20, moodSummary: "mostly softness"),
+        PlaceOption(name: "Manly Beach", bottleCount: 22, moodSummary: "mostly freedom"),
+        PlaceOption(name: "Parramatta", bottleCount: 19, moodSummary: "mostly becoming"),
+        PlaceOption(name: "Haymarket", bottleCount: 18, moodSummary: "mostly restless"),
+        PlaceOption(name: "Maroubra Beach", bottleCount: 17, moodSummary: "mostly release"),
+    ]
+
+    static var allPlaces: [PlaceOption] {
+        popularShores + everydayShores
+    }
+
+    /// All selectable place shores in wander flow.
+    static var mockPlaces: [PlaceOption] { allPlaces }
+
+    static var defaultPlace: PlaceOption { popularShores[0] }
 
     static func timeMicrocopy(for year: String) -> String {
         switch year {
@@ -205,7 +230,7 @@ enum WanderCatalog {
     static func defaultSelection(for mode: WanderMode) -> WanderSelection {
         switch mode {
         case .time:      return .time(defaultYear)
-        case .place:     return .place(openSea)
+        case .place:     return .place(defaultPlace)
         case .emotion:   return .emotion(defaultEmotion)
         case .surprise:  return .surprise
         }

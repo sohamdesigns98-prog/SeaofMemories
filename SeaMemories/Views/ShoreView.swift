@@ -980,7 +980,7 @@ private extension Comparable {
         ),
     ]
     state.selectedWanderMode = .place
-    state.selectedWanderSelection = .place(WanderCatalog.mockPlaces[0])
+    state.selectedWanderSelection = .place(WanderCatalog.defaultPlace)
     state.hasCompletedWanderChoice = true
     state.setScreenStackForTesting([.home, .bottleFocus, .shore])
     return TidepoolView()
