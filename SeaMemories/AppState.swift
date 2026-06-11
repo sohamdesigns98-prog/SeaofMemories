@@ -25,9 +25,10 @@ enum AppScreen {
 @Observable
 final class AppState {
     /// Where the user came from before entering the note reading screen.
-    enum NoteOrigin {
+    enum NoteOrigin: Equatable {
         case home
         case shore
+        case collection(UUID)
     }
     
     /// Navigation stack for overlay screens inside the main shell.
@@ -43,6 +44,12 @@ final class AppState {
     
     /// Bottles the user has saved to their personal shore.
     var savedBottles: [Bottle] = []
+
+    /// User-created tidepool collections.
+    var tidepoolCollections: [TidepoolCollection] = []
+
+    /// Collection drill-in from the tidepool collections row.
+    var selectedCollection: TidepoolCollection?
     
     /// Bottles the user has written and cast in this session.
     var writtenBottles: [Bottle] = []
@@ -52,6 +59,20 @@ final class AppState {
     
     /// Origin context for the current note reading session.
     private(set) var noteOrigin: NoteOrigin = .home
+
+    var isNoteFromTidepool: Bool {
+        switch noteOrigin {
+        case .home:
+            return false
+        case .shore, .collection:
+            return true
+        }
+    }
+
+    var noteReadingCollectionID: UUID? {
+        if case .collection(let id) = noteOrigin { return id }
+        return nil
+    }
     
     /// Persisted camera offset so panning survives navigation.
     var cameraOffset: CGSize = .zero
@@ -75,8 +96,27 @@ final class AppState {
     
     /// Backend sync — set by `ContentView` after launch.
     var backend: BackendCoordinator?
-    
+
+    /// Brief copy shown after casting a bottle; replaces the drifting count line.
+    var bottleCountFeedback: String?
+
+    private var bottleCountFeedbackTask: Task<Void, Never>?
+
     init() {}
+
+    // MARK: - Sea bottle count
+
+    var seaBottleCount: Int {
+        MemoryStore.all.count + writtenBottles.count
+    }
+
+    var seaBottleCountLine: String {
+        if let bottleCountFeedback {
+            return bottleCountFeedback
+        }
+        let count = seaBottleCount
+        return count == 1 ? "1 bottle drifting" : "\(count) bottles drifting"
+    }
     
     // MARK: - Wander
     
@@ -200,6 +240,16 @@ final class AppState {
             screenStack = [.home, .bottleFocus, .shore, .noteReading]
         }
     }
+
+    func openNoteFromCollection(_ bottle: Bottle, collection: TidepoolCollection) {
+        selectedBottle = bottle
+        noteOrigin = .collection(collection.id)
+        if screenStack.last == .shore {
+            pushScreen(.noteReading)
+        } else {
+            screenStack = [.home, .bottleFocus, .shore, .noteReading]
+        }
+    }
     
     func releaseNote() {
         goBack()
@@ -279,9 +329,26 @@ final class AppState {
         modelContext: ModelContext
     )
     {
-        savedBottles = (
-            try? modelContext.fetch(FetchDescriptor<Bottle>())
-        ) ?? []
+        let descriptor = FetchDescriptor<Bottle>(
+            sortBy: [SortDescriptor(\.savedAt, order: .forward)]
+        )
+        savedBottles = (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    func loadTidepoolCollections(modelContext: ModelContext) {
+        let descriptor = FetchDescriptor<TidepoolCollection>(
+            sortBy: [SortDescriptor(\.createdAt, order: .forward)]
+        )
+        tidepoolCollections = (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    var assignedBottleIDs: Set<UUID> {
+        Set(tidepoolCollections.flatMap(\.bottleIDs))
+    }
+
+    func unassignedSavedBottles() -> [Bottle] {
+        let assigned = assignedBottleIDs
+        return savedBottles.filter { !assigned.contains($0.id) }
     }
     
     
@@ -290,6 +357,8 @@ final class AppState {
         guard var bottle = selectedBottle else { return false }
         guard !savedBottles.contains(where: { $0.id == bottle.id }) else { return false }
         bottle.isSaved = true
+        bottle.savedAt = Date()
+        selectedBottle = bottle
         savedBottles.append(bottle)
         if let backend {
             Task {
@@ -315,6 +384,57 @@ final class AppState {
     var isSelectedBottleSaved: Bool {
         guard let id = selectedBottle?.id else { return false }
         return savedBottles.contains(where: { $0.id == id })
+    }
+
+    func removeFromTidepool(_ bottle: Bottle, modelContext: ModelContext) {
+        savedBottles.removeAll { $0.id == bottle.id }
+        for collection in tidepoolCollections {
+            collection.bottleIDs.removeAll { $0 == bottle.id }
+        }
+        bottle.isSaved = false
+        bottle.savedAt = nil
+        modelContext.delete(bottle)
+        try? modelContext.save()
+        goBack()
+    }
+
+    func createCollection(name: String, modelContext: ModelContext) {
+        let collection = TidepoolCollection(name: name)
+        modelContext.insert(collection)
+        try? modelContext.save()
+        tidepoolCollections.append(collection)
+    }
+
+    func deleteCollection(_ collection: TidepoolCollection, modelContext: ModelContext) {
+        if selectedCollection?.id == collection.id {
+            selectedCollection = nil
+        }
+        tidepoolCollections.removeAll { $0.id == collection.id }
+        modelContext.delete(collection)
+        try? modelContext.save()
+    }
+
+    func removeBottleFromCollection(
+        _ bottle: Bottle,
+        collectionID: UUID,
+        modelContext: ModelContext
+    ) {
+        guard let collection = tidepoolCollections.first(where: { $0.id == collectionID }) else {
+            return
+        }
+        collection.bottleIDs.removeAll { $0 == bottle.id }
+        try? modelContext.save()
+        goBack()
+    }
+
+    func assignBottleToCollection(
+        _ bottle: Bottle,
+        collection: TidepoolCollection,
+        modelContext: ModelContext
+    ) {
+        guard !collection.bottleIDs.contains(bottle.id) else { return }
+        collection.bottleIDs.append(bottle.id)
+        try? modelContext.save()
     }
     
     func nextCastBottle(
@@ -351,15 +471,15 @@ final class AppState {
         let jx = CGFloat.random(in: -SeaWorld.jitterX...SeaWorld.jitterX)
         let jy = CGFloat.random(in: -SeaWorld.jitterY...SeaWorld.jitterY)
         
-        let assetPool = (1...9).map { String(format: "bottle_%02d", $0) }
         return Bottle(
-            assetName: assetPool.randomElement() ?? "bottle_01",
+            assetName: BottleCatalog.randomAsset(),
             title: title,
             body: body,
             tag: tag,
             x: center.x + jx,
             y: center.y + jy,
             rotation: Double.random(in: -SeaWorld.maxRotation...SeaWorld.maxRotation),
+            isFlipped: Bool.random(),
             scale: CGFloat.random(in: SeaWorld.scaleRange),
             placeTag: placeTag
         )
@@ -370,17 +490,26 @@ final class AppState {
     func commitCastBottle(_ bottle: Bottle) -> Bool {
         guard !writtenBottles.contains(where: { $0.id == bottle.id }) else { return false }
         writtenBottles.append(bottle)
+        showBottleJoinedFeedback()
         if let backend {
             Task {
                 await backend.persistCast(bottle, wanderSelection: selectedWanderSelection)
             }
         }
-//        print("bottle had been yeeted with \(bottle.body) at \(bottle.tag) and \(bottle.placeTag)")
-        Task
-        {
+        Task {
             await FirestoreManager.newBottle(inputBottle: bottle)
         }
         return true
+    }
+
+    private func showBottleJoinedFeedback() {
+        bottleCountFeedbackTask?.cancel()
+        bottleCountFeedback = "+1 bottle joined the sea"
+        bottleCountFeedbackTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            bottleCountFeedback = nil
+        }
     }
 
     var cameraWorldCenter: CGPoint {

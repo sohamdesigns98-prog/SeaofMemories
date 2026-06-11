@@ -140,14 +140,34 @@ enum MemoryPool {
         if haystack.contains(name) { return true }
 
         switch place.name {
-        case "Glebe Market":
-            return haystack.contains("glebe") || haystack.contains("market")
+        case "Sydney Opera House":
+            return haystack.contains("opera") || haystack.contains("harbour")
+        case "Circular Quay":
+            return haystack.contains("quay") || haystack.contains("ferry")
+        case "Bondi Beach", "Manly Beach", "Maroubra Beach":
+            return haystack.contains("beach") || haystack.contains("sand") || haystack.contains("swim")
+        case "Darling Harbour":
+            return haystack.contains("harbour") || haystack.contains("water")
+        case "The Rocks":
+            return haystack.contains("rocks") || haystack.contains("laneway")
+        case "Sydney Harbour Bridge":
+            return haystack.contains("bridge") || haystack.contains("harbour")
+        case "Royal Botanic Garden", "Hyde Park":
+            return haystack.contains("garden") || haystack.contains("park") || haystack.contains("green")
         case "Central Station":
-            return haystack.contains("circular quay") || haystack.contains("ferry") || haystack.contains("station")
-        case "Library Steps":
-            return haystack.contains("library") || haystack.contains("steps")
+            return haystack.contains("station") || haystack.contains("train") || haystack.contains("goodbye")
         case "Newtown":
             return haystack.contains("newtown") || haystack.contains("king street")
+        case "Redfern":
+            return haystack.contains("redfern")
+        case "Glebe Market":
+            return haystack.contains("glebe") || haystack.contains("market")
+        case "Kirribilli", "Lavender Bay":
+            return haystack.contains("kirribilli") || haystack.contains("lavender") || haystack.contains("bay")
+        case "Parramatta":
+            return haystack.contains("parramatta") || haystack.contains("west")
+        case "Haymarket":
+            return haystack.contains("market") || haystack.contains("chinatown")
         default:
             return memory.placeTags.contains(where: { haystack.contains($0.lowercased()) })
         }

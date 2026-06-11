@@ -39,6 +39,8 @@ struct RootView: View {
             .task
             {
                 appState.loadSavedBottlesForTidepool(modelContext: modelContext)
+                appState.loadTidepoolCollections(modelContext: modelContext)
+
             }
             /*
             VStack()
@@ -61,6 +63,8 @@ struct RootView: View {
             }
             .ignoresSafeArea()
             */
+            appState.loadSavedBottlesForTidepool(modelContext: modelContext)
+            appState.loadTidepoolCollections(modelContext: modelContext)
         }
     }
 }

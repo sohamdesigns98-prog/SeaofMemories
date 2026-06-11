@@ -29,8 +29,8 @@ struct WriteBottleView: View {
     @State private var titleText: String = ""
     @State private var selectedEmotion: WriteEmotion?
     @State private var selectedPlace: String = ""
-    @State private var selectedBottleAsset: String = "bottle_01"
-    @State private var scrollBottleId: String? = "bottle_01"
+    @State private var selectedBottleAsset: String = BottleCatalog.defaultAssetName
+    @State private var scrollBottleId: String? = BottleCatalog.defaultAssetName
     @State private var placeQuery: String = ""
     @State private var placeResults: [(name: String, subtitle: String)] = []
     @State private var placeSearchTask: Task<Void, Never>?
@@ -536,7 +536,7 @@ struct WriteBottleView: View {
     }
 
     private var bottleCarousel: some View {
-        let assets = (1...9).map { String(format: "bottle_%02d", $0) }
+        let assets = BottleCatalog.assetNames
 
         return ScrollView(.vertical, showsIndicators: false) {
             LazyVStack(spacing: 32) {
@@ -563,7 +563,7 @@ struct WriteBottleView: View {
         let isSelected = selectedBottleAsset == asset
 
         return BottleAssetView(assetName: asset)
-            .frame(width: 80, height: 170)
+            .frame(width: 66, height: 140)
             .scaleEffect(isSelected ? 1.15 : 0.78)
             .opacity(isSelected ? 1.0 : 0.35)
             .shadow(
@@ -678,7 +678,7 @@ struct WriteBottleView: View {
     private func sealedBottleView(assetName: String, showRolledNote: Bool) -> some View {
         ZStack {
             BottleAssetView(assetName: assetName, tint: AppColors.whiteInk)
-                .frame(width: 88, height: 188)
+                .frame(width: 72, height: 154)
                 .shadow(color: AppColors.whiteInk.opacity(0.55), radius: 24)
                 .shadow(color: AppColors.whiteInk.opacity(0.25), radius: 48)
 

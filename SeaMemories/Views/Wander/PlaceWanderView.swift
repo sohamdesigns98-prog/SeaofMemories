@@ -2,7 +2,7 @@
 //  PlaceWanderView.swift
 //  SeaMemories
 //
-//  Choose where the sea should open.
+//  Choose where the sea should open — emotional Sydney shores.
 //
 
 import SwiftUI
@@ -11,7 +11,7 @@ struct PlaceWanderView: View {
     @Environment(AppState.self) private var appState
     let onBack: () -> Void
 
-    @State private var selectedPlace: PlaceOption = WanderCatalog.mockPlaces[0]
+    @State private var selectedPlace: PlaceOption = WanderCatalog.defaultPlace
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,17 +25,22 @@ struct PlaceWanderView: View {
                 .padding(.top, 20)
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 10) {
-                    ForEach(WanderCatalog.mockPlaces) { place in
-                        placeCard(for: place)
-                    }
+                VStack(alignment: .leading, spacing: 20) {
+                    placeSection(
+                        title: "Popular shores",
+                        places: WanderCatalog.popularShores
+                    )
+                    placeSection(
+                        title: "Everyday shores",
+                        places: WanderCatalog.everydayShores
+                    )
                 }
                 .padding(.horizontal, AppLayout.screenHorizontalPadding)
                 .padding(.top, 24)
                 .padding(.bottom, 16)
             }
 
-            InkButton(title: openButtonTitle) {
+            InkButton(title: "Open \(selectedPlace.name)") {
                 AppHaptics.light()
                 withAnimation(AppMotion.standardSpring) {
                     appState.completeWanderChoice(
@@ -50,11 +55,19 @@ struct PlaceWanderView: View {
         .background(AppColors.seaBlue.ignoresSafeArea())
     }
 
-    private var openButtonTitle: String {
-        if selectedPlace.isOpenSea {
-            return "Enter open sea"
+    private func placeSection(title: String, places: [PlaceOption]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title.uppercased())
+                .font(AppFonts.caption)
+                .tracking(2.2)
+                .foregroundStyle(AppColors.whiteInk.opacity(0.45))
+                .padding(.leading, 4)
+
+            ForEach(places) { place in
+                placeCard(for: place)
+            }
         }
-        return "Open \(selectedPlace.name)"
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func placeCard(for place: PlaceOption) -> some View {
@@ -72,15 +85,9 @@ struct PlaceWanderView: View {
                         .font(isSelected ? AppFonts.bodyEmphasis : AppFonts.body)
                         .foregroundStyle(isSelected ? AppColors.inkBlue : AppColors.whiteInk.opacity(0.9))
 
-                    if place.isOpenSea {
-                        Text("no place")
-                            .font(AppFonts.caption)
-                            .foregroundStyle(isSelected ? AppColors.inkBlue.opacity(0.7) : AppColors.whiteInk.opacity(0.45))
-                    } else {
-                        Text("\(place.bottleCount) bottles")
-                            .font(AppFonts.caption)
-                            .foregroundStyle(isSelected ? AppColors.inkBlue.opacity(0.75) : AppColors.whiteInk.opacity(0.5))
-                    }
+                    Text("\(place.bottleCount) bottles")
+                        .font(AppFonts.caption)
+                        .foregroundStyle(isSelected ? AppColors.inkBlue.opacity(0.75) : AppColors.whiteInk.opacity(0.5))
 
                     Text(place.moodSummary)
                         .font(AppFonts.caption)

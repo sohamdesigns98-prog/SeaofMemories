@@ -26,9 +26,13 @@ final class Bottle: Identifiable, Equatable {
     var y: CGFloat
     /// Rotation in degrees applied to the bottle illustration.
     var rotation: Double
+    /// Horizontal mirror for varied drift orientation.
+    var isFlipped: Bool
     /// Visual scale multiplier applied to the base bottle frame.
     var scale: CGFloat
     var isSaved: Bool
+    /// When the note was saved to the tidepool, if applicable.
+    var savedAt: Date?
 
     init(
         id: UUID = UUID(),
@@ -39,9 +43,11 @@ final class Bottle: Identifiable, Equatable {
         x: CGFloat,
         y: CGFloat,
         rotation: Double = 0,
+        isFlipped: Bool = false,
         scale: CGFloat = 1.0,
         isSaved: Bool = false,
-        placeTag: String = ""
+        placeTag: String = "",
+        savedAt: Date? = nil
     ) {
         self.id = id
         self.assetName = assetName
@@ -52,8 +58,10 @@ final class Bottle: Identifiable, Equatable {
         self.x = x
         self.y = y
         self.rotation = rotation
+        self.isFlipped = isFlipped
         self.scale = scale
         self.isSaved = isSaved
+        self.savedAt = savedAt
     }
 }
 
@@ -70,5 +78,20 @@ extension Bottle {
             SeaWorld.bottle(forChunk: 2, 0),
             SeaWorld.bottle(forChunk: 2, 1)
         ].compactMap { $0 }
+    }
+}
+
+@Model
+final class TidepoolCollection: Identifiable {
+    var id: UUID
+    var name: String
+    var bottleIDs: [UUID]
+    var createdAt: Date
+
+    init(name: String) {
+        self.id = UUID()
+        self.name = name
+        self.bottleIDs = []
+        self.createdAt = Date()
     }
 }

@@ -11,15 +11,19 @@ struct HomeSeaView: View {
     @Environment(AppState.self) private var appState
 
     private let chromeSpacing: CGFloat = 10
+    private let bottleCountLineHeight: CGFloat = 20
+    private let chromeRevealDelay: Duration = .seconds(3)
 
     @State private var isSeaFocused = false
+    @State private var isTopChromeVisible = true
+    @State private var chromeRevealTask: Task<Void, Never>?
+
+    private var showsHeaderChrome: Bool {
+        isTopChromeVisible && !isSeaFocused
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topChrome
-                .opacity(isSeaFocused ? 0 : 1)
-                .allowsHitTesting(!isSeaFocused)
-
+        ZStack(alignment: .top) {
             GeometryReader { proxy in
                 let safeBottom = proxy.safeAreaInsets.bottom
                 let bottomInset = max(safeBottom, 8) + chromeSpacing
@@ -33,9 +37,16 @@ struct HomeSeaView: View {
                 VStack(spacing: chromeSpacing) {
                     SeaCanvasView(
                         seaSize: seaSize,
+                        onPanActivity: handleSeaPanActivity,
+                        onPanEnded: handleSeaPanEnded,
                         onFocusPhaseChange: { focused in
                             withAnimation(AppMotion.standardSpring) {
                                 isSeaFocused = focused
+                            }
+                            if focused {
+                                chromeRevealTask?.cancel()
+                            } else {
+                                scheduleChromeReveal()
                             }
                         }
                     )
@@ -49,9 +60,51 @@ struct HomeSeaView: View {
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
+
+            headerChrome
+                .opacity(showsHeaderChrome ? 1 : 0)
+                .allowsHitTesting(showsHeaderChrome)
         }
+        .animation(AppMotion.quickEase, value: showsHeaderChrome)
         .animation(AppMotion.standardSpring, value: isSeaFocused)
+        .animation(AppMotion.quickEase, value: appState.wanderSeaSubtitle)
+        .animation(AppMotion.quickEase, value: appState.bottleCountFeedback)
         .background(AppColors.seaBlue.ignoresSafeArea())
+        .onAppear {
+            isTopChromeVisible = true
+        }
+        .onDisappear {
+            chromeRevealTask?.cancel()
+        }
+    }
+
+    private var headerChrome: some View {
+        VStack(spacing: 0) {
+            topChrome
+            wanderSubtitleLine
+            bottleCountLine
+        }
+    }
+
+    private var wanderSubtitleLine: some View {
+        Text(appState.wanderSeaSubtitle)
+            .font(AppFonts.caption)
+            .foregroundStyle(AppColors.whiteInk.opacity(0.55))
+            .tracking(0.4)
+            .frame(maxWidth: .infinity)
+            .frame(height: bottleCountLineHeight)
+            .padding(.top, 2)
+    }
+
+    private var bottleCountLine: some View {
+        Text(appState.seaBottleCountLine)
+            .font(AppFonts.caption)
+            .foregroundStyle(AppColors.whiteInk.opacity(0.45))
+            .tracking(0.4)
+            .textCase(.lowercase)
+            .frame(maxWidth: .infinity)
+            .frame(height: bottleCountLineHeight)
+            .padding(.top, 2)
     }
 
     // MARK: - Top chrome
@@ -71,6 +124,27 @@ struct HomeSeaView: View {
                 action: handleOpenTidepool
             )
             .accessibilityLabel("Open tidepool")
+        }
+    }
+
+    // MARK: - Chrome visibility
+
+    private func handleSeaPanActivity() {
+        chromeRevealTask?.cancel()
+        guard isTopChromeVisible else { return }
+        isTopChromeVisible = false
+    }
+
+    private func handleSeaPanEnded() {
+        scheduleChromeReveal()
+    }
+
+    private func scheduleChromeReveal() {
+        chromeRevealTask?.cancel()
+        chromeRevealTask = Task { @MainActor in
+            try? await Task.sleep(for: chromeRevealDelay)
+            guard !Task.isCancelled, !isSeaFocused else { return }
+            isTopChromeVisible = true
         }
     }
 
