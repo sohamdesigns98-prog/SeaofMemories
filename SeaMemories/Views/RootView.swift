@@ -31,9 +31,9 @@ struct RootView: View {
         }
         .animation(AppMotion.standardSpring, value: onboardingIsDone)
         .animation(AppMotion.standardSpring, value: appState.hasCompletedWanderChoice)
-        .task
-        {
+        .task {
             appState.loadSavedBottlesForTidepool(modelContext: modelContext)
+            appState.loadTidepoolCollections(modelContext: modelContext)
         }
     }
 }

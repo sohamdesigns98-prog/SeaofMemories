@@ -45,35 +45,69 @@ struct NoteReadingView: View {
                 }
 
             VStack(spacing: 16) {
-                Text("Remove from tidepool?")
+                Text(removeConfirmationTitle)
                     .font(AppFonts.noteTitle)
                     .foregroundStyle(AppColors.inkBlue)
                     .multilineTextAlignment(.center)
 
-                Text("Are you sure? This note will leave your tidepool.")
+                Text(removeConfirmationMessage)
                     .font(AppFonts.body)
                     .foregroundStyle(AppColors.mutedGray)
                     .multilineTextAlignment(.center)
 
-                HStack(spacing: 12) {
-                    InkButton(
-                        title: "Cancel",
-                        variant: .outline,
-                        isFullWidth: true
-                    ) {
-                        withAnimation(AppMotion.standardSpring) {
-                            showRemoveConfirmation = false
+                if appState.noteReadingCollectionID != nil {
+                    VStack(spacing: 12) {
+                        InkButton(
+                            title: "Delete from tidepool",
+                            variant: .outline,
+                            isFullWidth: true
+                        ) {
+                            withAnimation(AppMotion.standardSpring) {
+                                showRemoveConfirmation = false
+                            }
+                            handleRemoveFromTidepool()
+                        }
+                        InkButton(
+                            title: "Remove from collection",
+                            variant: .outline,
+                            isFullWidth: true
+                        ) {
+                            withAnimation(AppMotion.standardSpring) {
+                                showRemoveConfirmation = false
+                            }
+                            handleRemoveFromCollection()
+                        }
+                        InkButton(
+                            title: "Cancel",
+                            variant: .quiet,
+                            isFullWidth: true
+                        ) {
+                            withAnimation(AppMotion.standardSpring) {
+                                showRemoveConfirmation = false
+                            }
                         }
                     }
-                    InkButton(
-                        title: "Remove",
-                        variant: .outline,
-                        isFullWidth: true
-                    ) {
-                        withAnimation(AppMotion.standardSpring) {
-                            showRemoveConfirmation = false
+                } else {
+                    HStack(spacing: 12) {
+                        InkButton(
+                            title: "Cancel",
+                            variant: .outline,
+                            isFullWidth: true
+                        ) {
+                            withAnimation(AppMotion.standardSpring) {
+                                showRemoveConfirmation = false
+                            }
                         }
-                        handleRemoveFromTidepool()
+                        InkButton(
+                            title: "Remove",
+                            variant: .outline,
+                            isFullWidth: true
+                        ) {
+                            withAnimation(AppMotion.standardSpring) {
+                                showRemoveConfirmation = false
+                            }
+                            handleRemoveFromTidepool()
+                        }
                     }
                 }
             }
@@ -88,6 +122,20 @@ struct NoteReadingView: View {
             .transition(.opacity.combined(with: .scale(scale: 0.96)))
         }
         .accessibilityAddTraits(.isModal)
+    }
+
+    private var removeConfirmationTitle: String {
+        if appState.noteReadingCollectionID != nil {
+            return "Remove this note?"
+        }
+        return "Remove from tidepool?"
+    }
+
+    private var removeConfirmationMessage: String {
+        if appState.noteReadingCollectionID != nil {
+            return "Delete it from your tidepool entirely, or just remove it from this collection."
+        }
+        return "Are you sure? This note will leave your tidepool."
     }
 
     // MARK: - Content
@@ -130,7 +178,7 @@ struct NoteReadingView: View {
                         text: bottle.body,
                         font: AppFonts.noteBody,
                         color: AppColors.inkDark,
-                        skipAnimation: appState.noteOrigin == .shore
+                        skipAnimation: appState.isNoteFromTidepool
                     )
                     .frame(maxWidth: AppLayout.noteBodyMaxWidth)
                     .padding(.bottom, 8)
@@ -190,7 +238,7 @@ struct NoteReadingView: View {
                         .foregroundStyle(AppColors.inkBlue.opacity(0.65))
                         .transition(.opacity)
                 }
-                if appState.noteOrigin != .shore {
+                if !appState.isNoteFromTidepool {
                     InkTextNavLink(title: "Tidepool", action: handleOpenTidepool)
                         .accessibilityLabel("Open tidepool")
                 }
@@ -201,9 +249,9 @@ struct NoteReadingView: View {
     @ViewBuilder
     private var actionRow: some View {
         VStack(spacing: 12) {
-            if appState.noteOrigin == .shore {
+            if appState.isNoteFromTidepool {
                 InkButton(
-                    title: "Remove from tidepool",
+                    title: appState.noteReadingCollectionID != nil ? "Remove note" : "Remove from tidepool",
                     variant: .outline,
                     isFullWidth: true,
                     action: { showRemoveConfirmation = true }
@@ -224,7 +272,7 @@ struct NoteReadingView: View {
                 )
             }
         }
-        .frame(width: appState.noteOrigin == .shore ? Metrics.shoreActionWidth : Metrics.actionButtonWidth)
+        .frame(width: appState.isNoteFromTidepool ? Metrics.shoreActionWidth : Metrics.actionButtonWidth)
         .padding(.bottom, 24)
     }
 
@@ -302,6 +350,20 @@ struct NoteReadingView: View {
         AppHaptics.light()
         withAnimation(AppMotion.standardSpring) {
             appState.removeFromTidepool(bottle, modelContext: modelContext)
+        }
+    }
+
+    private func handleRemoveFromCollection() {
+        guard let bottle = appState.selectedBottle,
+              let collectionID = appState.noteReadingCollectionID
+        else { return }
+        AppHaptics.light()
+        withAnimation(AppMotion.standardSpring) {
+            appState.removeBottleFromCollection(
+                bottle,
+                collectionID: collectionID,
+                modelContext: modelContext
+            )
         }
     }
 }

@@ -80,3 +80,18 @@ extension Bottle {
         ].compactMap { $0 }
     }
 }
+
+@Model
+final class TidepoolCollection: Identifiable {
+    var id: UUID
+    var name: String
+    var bottleIDs: [UUID]
+    var createdAt: Date
+
+    init(name: String) {
+        self.id = UUID()
+        self.name = name
+        self.bottleIDs = []
+        self.createdAt = Date()
+    }
+}

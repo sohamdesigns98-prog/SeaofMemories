@@ -24,7 +24,7 @@ struct SeaMemoriesApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: Bottle.self)
+        .modelContainer(for: [Bottle.self, TidepoolCollection.self])
 
     }
 }
