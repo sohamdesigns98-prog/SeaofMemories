@@ -44,27 +44,55 @@ enum MemoryPool {
         for selection: WanderSelection?,
         allowFallback: Bool = true
     ) -> [Memory] {
+        print("started memories()")
         guard let selection else { return memories }
-
-        let filtered: [Memory]
-        switch selection {
-        case .surprise:
-            filtered = memories
-        case .time(let year):
-            filtered = memories.filter { matchesTime($0, year: year) }
-        case .emotion(let emotion):
-            filtered = memories.filter { matchesEmotion($0, emotion: emotion) }
-        case .place(let place):
-            if place.isOpenSea {
-                filtered = memories
-            } else {
-                filtered = memories.filter { matchesPlace($0, place: place) }
+        print("passed through guard")
+        
+        var filtered: [Memory] = []
+        
+        for memory in memories
+        {
+            print()
+            print()
+            print("time = \(memory.timeTags), emotion = \(memory.feelingTags), place = \(memory.placeTags)")
+            print(["\(selection.detailLabel)"])
+            
+            switch selection
+            {
+                case .surprise:
+                    filtered.append(memory)
+                case .emotion:
+                if (memory.feelingTags[0].uppercased() == "\(selection.detailLabel.uppercased())")
+                    {
+                        filtered.append(memory)
+                        print("this has been added!")
+                    }
+                case .time:
+                    if (memory.timeTags == ["\(selection.detailLabel)"])
+                    {
+                        filtered.append(memory)
+                        print("this has been added!")
+                    }
+                case .place:
+                    if (memory.placeTags == ["\(selection.detailLabel)"])
+                    {
+                        filtered.append(memory)
+                        print("this has been added!")
+                    }
             }
+            
+        }
+
+        print("ts is how many memories are in filtered: \(filtered.count)")
+        for memory in filtered
+        {
+            print(memory.feelingTags)
         }
 
         if filtered.isEmpty, allowFallback {
             return memories
         }
+        
         return filtered
     }
 

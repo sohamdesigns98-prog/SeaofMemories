@@ -32,6 +32,8 @@ struct MainShellView: View {
             case .shore:
                 TidepoolView()
                     .transition(.opacity)
+                
+           
             }
         }
         .animation(AppMotion.standardSpring, value: appState.currentScreen)

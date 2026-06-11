@@ -20,6 +20,7 @@ struct PlaceOption: Identifiable, Equatable, Hashable {
     let name: String
     let bottleCount: Int
     let moodSummary: String
+    let distanceKm: Double
     let isOpenSea: Bool
 
     init(
@@ -27,12 +28,14 @@ struct PlaceOption: Identifiable, Equatable, Hashable {
         name: String,
         bottleCount: Int,
         moodSummary: String,
+        distanceKm: Double = 1.8,
         isOpenSea: Bool = false
     ) {
         self.id = id
         self.name = name
         self.bottleCount = bottleCount
         self.moodSummary = moodSummary
+        self.distanceKm = distanceKm
         self.isOpenSea = isOpenSea
     }
 }

@@ -12,6 +12,35 @@ final class FirestoreManager
 {
     static let db = Firestore.firestore()
     
+    static let TEMPlocation: [String] = ["Paddy’s Markets (Haymarket)","Redfern Station","Darling Harbour","Town Hall Station (George Street)","Hyde Park","Glebe Foreshore","King Street, Newtown","Sydney Cricket Ground (SCG)","Circular Quay (Wharf 3)","Kirribilli","Lavender Bay","Coogee Beach","Ashfield","Bondi Icebergs","Echo Point & The Three Sisters"]
+    
+    static let TEMPdistance: [Double] = [0.7 , 0.9 , 1.2 , 1.4 , 1.7 , 2.1 , 2.3 , 2.5 , 2.7 , 4.3 , 4.5 , 6.8 , 6.8 , 7.1 , 83.7]
+    
+    static func addDistanceDataA() async
+    {
+        for index in 0...TEMPlocation.count - 1
+        {
+            do
+            {
+                
+                let ref = try await db.collection("locations").addDocument(data:
+                    [
+                        "locationName": TEMPlocation[index],
+                        "distance": TEMPdistance[index]
+                    ]
+                                                                           
+                )
+                print(ref.documentID)
+            }
+            catch
+            {
+                print("error with addDistanceDataA() - \(error)")
+            }
+            
+        }
+    }
+    
+    
     static func addBottleDummyData() async
     {
         do
@@ -86,7 +115,7 @@ final class FirestoreManager
                     document.data()["title"] as? String ?? "A story.",
                     document.data()["content"] as? String ?? "Content.",
                     tag: " ",
-                    time: [document.data()["year"] as? String ?? "9999"],
+                    time: ["\(document.data()["year"] ?? "2000")" as String],
                     place: [document.data()["suburb"] as? String ?? "EARTH"],
                     feeling: [document.data()["emotion"] as? String ?? "EMOTION"]
                 ))
@@ -102,6 +131,23 @@ final class FirestoreManager
             print(returnArray[index])
         }
         
+        
+        return returnArray
+    }
+    
+    static func fetchLocationsForSelection() async -> [PlaceOption]
+    {
+        var returnArray: [PlaceOption] = []
+        do
+        {
+            //for PlaceOption, the summary will be needed
+            //maybe only use already fetched bottles for finding majority emotion and count
+            //and then use DB("locations") to get distance
+            //if we're filtering, we can use results from filter to get count
+            //and then how many emotions in each place?
+            //another filter for each emotion?
+            //take in input of [Bottle] and then output for filter result
+        }
         
         return returnArray
     }

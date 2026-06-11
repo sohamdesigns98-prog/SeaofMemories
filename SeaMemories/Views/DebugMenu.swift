@@ -48,6 +48,13 @@ struct DebugMenu: View
                     await FirestoreManager.fetchBottlesIntoMemories()
                 }
             }
+            Button("addDistanceDataA()")
+            {
+                Task
+                {
+                    await FirestoreManager.addDistanceDataA()
+                }
+            }
         }
     }
 }

@@ -14,26 +14,53 @@ struct RootView: View {
     @AppStorage("onboardingIsDone")
     private var onboardingIsDone = false
     @Environment(\.modelContext) private var modelContext
+    
+    @State private var showDebugMenu: Bool = false
+
 
 
     var body: some View {
-        Group {
-            if !onboardingIsDone {
-                OnboardingFlowView()
-                    .transition(.opacity)
-            } else if !appState.hasCompletedWanderChoice {
-                WanderChoiceView()
-                    .transition(.opacity)
-            } else {
-                MainShellView()
-                    .transition(.opacity)
-            }
-        }
-        .animation(AppMotion.standardSpring, value: onboardingIsDone)
-        .animation(AppMotion.standardSpring, value: appState.hasCompletedWanderChoice)
-        .task
+        ZStack()
         {
-            appState.loadSavedBottlesForTidepool(modelContext: modelContext)
+            Group {
+                if !onboardingIsDone {
+                    OnboardingFlowView()
+                        .transition(.opacity)
+                } else if !appState.hasCompletedWanderChoice {
+                    WanderChoiceView()
+                        .transition(.opacity)
+                } else {
+                    MainShellView()
+                        .transition(.opacity)
+                }
+            }
+            .animation(AppMotion.standardSpring, value: onboardingIsDone)
+            .animation(AppMotion.standardSpring, value: appState.hasCompletedWanderChoice)
+            .task
+            {
+                appState.loadSavedBottlesForTidepool(modelContext: modelContext)
+            }
+            /*
+            VStack()
+            {
+                Spacer()
+                HStack()
+                {
+                    Spacer()
+                    Button("DEBUG MENU")
+                    {
+                        showDebugMenu = true
+                    }
+                    .sheet(isPresented: $showDebugMenu)
+                    {
+                        DebugMenu()
+                    }
+                    .frame(width: 100, height: 50)
+                    .opacity(0.2)
+                }
+            }
+            .ignoresSafeArea()
+            */
         }
     }
 }

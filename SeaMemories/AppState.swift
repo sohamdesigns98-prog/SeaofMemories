@@ -126,6 +126,21 @@ final class AppState {
         hasCompletedWanderChoice = true
         cameraOffset = selection.defaultSeaCameraOffset
         resetToHome()
+        
+        switch selectedWanderMode
+        {
+        case .time:
+            print("Selected: time")
+        case .place:
+            print("Selected: place")
+        case .emotion:
+            print("Selected: emotion")
+        case .surprise:
+            print("Selected: surprise")
+        default:
+            print("Selected: default")
+        }
+        print(selectedWanderSelection!.detailLabel)
     }
 
     func wanderAgain() {

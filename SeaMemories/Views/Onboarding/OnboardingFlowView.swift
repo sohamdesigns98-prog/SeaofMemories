@@ -90,6 +90,7 @@ struct OnboardingFlowView: View {
                 }
                 
                 //show debug menu
+                /*
                 VStack()
                 {
                     Spacer()
@@ -98,7 +99,7 @@ struct OnboardingFlowView: View {
                         Spacer()
                         Button("hello")
                         {
-                            showDebugMenu = true
+//                            showDebugMenu = true
                         }
                         .sheet(isPresented: $showDebugMenu)
                         {
@@ -108,6 +109,7 @@ struct OnboardingFlowView: View {
                         .opacity(0.01)
                     }
                 }
+                */
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
