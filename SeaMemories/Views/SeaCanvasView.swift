@@ -21,6 +21,11 @@ struct SeaCanvasView: View {
     private let selectionAutoResetDelay: Duration = .seconds(3)
 
     @State private var selectionResetTask: Task<Void, Never>?
+    @State private var rippleEffects: [RippleEffect] = []
+    @State private var openBottleTask: Task<Void, Never>?
+
+    private let openRippleLeadDelay: Duration = .milliseconds(150)
+    private let rippleRemovalDelay: Duration = .seconds(1)
 
     let seaSize: CGSize
     var onPanActivity: (() -> Void)? = nil
@@ -40,6 +45,12 @@ struct SeaCanvasView: View {
                     .id(appState.selectedWanderSelection)
             } else if openedBottleID == nil {
                 emptyFilterState
+            }
+
+            ForEach(rippleEffects) { ripple in
+                SpriteRippleView()
+                    .position(ripple.position)
+                    .allowsHitTesting(false)
             }
 
             if openedBottleID != nil {
@@ -90,6 +101,8 @@ struct SeaCanvasView: View {
         }
         .onDisappear {
             cancelSelectionAutoReset()
+            openBottleTask?.cancel()
+            openBottleTask = nil
         }
     }
 
@@ -153,7 +166,7 @@ struct SeaCanvasView: View {
                             updateHoldProgress(progress, for: bottle)
                         },
                         onHoldEnded: { endHold() },
-                        onOpen: { openBottle(bottle) },
+                        onOpen: { scheduleOpenBottle(bottle) },
                         longPressDuration: longPressOpenDuration
                     )
                     .scaleEffect(scale(for: bottle, isSelected: isSelected, isHolding: isHolding))
@@ -258,6 +271,25 @@ struct SeaCanvasView: View {
         )
     }
 
+    /// Ripple anchors at the bottom of the bottle silhouette.
+    private func ripplePosition(for bottle: Bottle) -> CGPoint {
+        let center = screenPosition(for: bottle)
+        let selectionScale = bottleVisualScale(for: bottle)
+        let frameHeight = FloatingBottleMetrics.baseHeight * bottle.scale * selectionScale
+        return CGPoint(x: center.x, y: center.y + frameHeight / 2)
+    }
+
+    private func bottleVisualScale(for bottle: Bottle) -> CGFloat {
+        if bottle.id == holdingBottleID {
+            return FloatingBottleMetrics.selectedScale
+                + holdProgress * (FloatingBottleMetrics.focusGrowScale - FloatingBottleMetrics.selectedScale)
+        }
+        if bottle.id == selectedBottleID {
+            return FloatingBottleMetrics.selectedScale
+        }
+        return 1
+    }
+
     private func phase(for bottle: Bottle) -> Double {
         Double(bottle.id.uuid.0) / 255.0
     }
@@ -290,6 +322,27 @@ struct SeaCanvasView: View {
         AppHaptics.light()
         withAnimation(AppMotion.standardSpring) {
             selectedBottleID = bottle.id
+        }
+        addRipple(at: ripplePosition(for: bottle))
+    }
+
+    private func addRipple(at position: CGPoint) {
+        let effect = RippleEffect(position: position)
+        rippleEffects.append(effect)
+        Task { @MainActor in
+            try? await Task.sleep(for: rippleRemovalDelay)
+            rippleEffects.removeAll { $0.id == effect.id }
+        }
+    }
+
+    private func scheduleOpenBottle(_ bottle: Bottle) {
+        openBottleTask?.cancel()
+        addRipple(at: ripplePosition(for: bottle))
+        openBottleTask = Task { @MainActor in
+            try? await Task.sleep(for: openRippleLeadDelay)
+            guard !Task.isCancelled else { return }
+            openBottle(bottle)
+            openBottleTask = nil
         }
     }
 

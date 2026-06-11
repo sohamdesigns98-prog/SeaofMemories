@@ -15,7 +15,7 @@ enum FloatingBottleMetrics {
 }
 
 private enum HoldHintMetrics {
-    static let spacingBelowBottle: CGFloat = 12
+    static let spacingAboveBottle: CGFloat = 12
     static let labelWidth: CGFloat = 96
 }
 
@@ -48,10 +48,10 @@ struct FloatingBottleView: View {
 
     var body: some View {
         ZStack {
-            bottleMotionLayer
-
             holdToOpenHint
-                .offset(y: frameHeight / 2 + holdHintOffsetY)
+                .offset(y: -(frameHeight / 2 + holdHintOffsetY))
+
+            bottleMotionLayer
         }
         .position(position)
         .onDisappear {
@@ -75,7 +75,7 @@ struct FloatingBottleView: View {
     }
 
     private var holdHintOffsetY: CGFloat {
-        HoldHintMetrics.spacingBelowBottle + AppFonts.captionLineHeight / 2
+        HoldHintMetrics.spacingAboveBottle + AppFonts.captionLineHeight / 2
     }
 
     @ViewBuilder
