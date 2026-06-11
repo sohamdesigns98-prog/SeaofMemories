@@ -63,8 +63,6 @@ struct RootView: View {
             }
             .ignoresSafeArea()
             */
-            appState.loadSavedBottlesForTidepool(modelContext: modelContext)
-            appState.loadTidepoolCollections(modelContext: modelContext)
         }
     }
 }

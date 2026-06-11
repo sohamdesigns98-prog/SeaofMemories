@@ -114,7 +114,7 @@ final class AppState {
         if let bottleCountFeedback {
             return bottleCountFeedback
         }
-        let count = seaBottleCount
+        let count = filteredMemories.count
         return count == 1 ? "1 bottle drifting" : "\(count) bottles drifting"
     }
     

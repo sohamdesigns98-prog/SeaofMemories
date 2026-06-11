@@ -65,6 +65,8 @@ enum WanderSelection: Equatable, Hashable {
     }
 
     var seaSubtitle: String {
+        return " "
+        /*
         switch self {
         case .time(let year):
             return "drifting through \(year)"
@@ -76,6 +78,7 @@ enum WanderSelection: Equatable, Hashable {
         case .surprise:
             return "every bottle"
         }
+         */
     }
 
     var wanderingBasedOnMessage: String {

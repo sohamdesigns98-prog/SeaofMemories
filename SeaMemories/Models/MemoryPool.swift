@@ -37,7 +37,6 @@ final class MemoryStore
 }
 
 enum MemoryPool {
-
     /// Memories shaped by wander tuning. Falls back to all when `allowFallback` and no matches.
     static func memories(
         from memories: [Memory],
