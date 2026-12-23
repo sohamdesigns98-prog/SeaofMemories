@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sea of Memories — Case Study</title>
+  <style>
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("../SeaMemories/Fonts/GeistMono-Regular.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("../SeaMemories/Fonts/GeistMono-Medium.ttf") format("truetype");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("../SeaMemories/Fonts/GeistMono-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("../SeaMemories/Fonts/GeistMono-Bold.ttf") format("truetype");
+      font-weight: 700;
+    }
+
+    @page {
+      size: A4;
+      margin: 22mm 22mm 24mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      color: #1a1a1a;
+      font-family: "Geist Mono", ui-monospace, monospace;
+      font-size: 11.5pt;
+      line-height: 1.65;
+    }
+
+    h1 {
+      font-size: 22pt;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 0 0.4em;
+    }
+
+    h2 {
+      font-size: 14.5pt;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 1.8em 0 0.7em;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 12pt;
+      font-weight: 600;
+      margin: 1.3em 0 0.4em;
+      page-break-after: avoid;
+    }
+
+    p { margin: 0 0 0.85em; }
+
+    .subtitle {
+      font-size: 12pt;
+      font-weight: 500;
+      margin: 0 0 2em;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 1.8em 0;
+    }
+
+    ul {
+      margin: 0 0 1em;
+      padding-left: 1.3em;
+    }
+
+    li { margin: 0.2em 0; }
+
+    strong { font-weight: 600; }
+
+    .place {
+      margin: 0.9em 0 1.1em;
+    }
+
+    .place p { margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>The Places We Pass Are Holding Stories</h1>
+  <p class="subtitle">How we turned exploration into a sea of anonymous memories</p>
+
+  <p>Every day, thousands of people pass the Opera House.</p>
+  <p>They take photos. Catch ferries. Meet friends after work. Sit by the harbour for a few quiet minutes before going home.</p>
+  <p>But somewhere in that crowd, someone may be standing where they received life-changing news.</p>
+  <p>Someone may be revisiting the spot where they said goodbye.</p>
+  <p>Someone may be seeing Sydney for the first time, trying to convince themselves they made the right decision by moving here.</p>
+  <p>The Opera House is a landmark to most people.</p>
+  <p>To someone else, it is a memory.</p>
+  <p>So is Central Station.</p>
+  <p>Glebe Market.</p>
+  <p>Hyde Park.</p>
+  <p>The steps outside the State Library.</p>
+  <p>The bench where two people met.</p>
+  <p>The street corner someone walked through after a difficult phone call.</p>
+  <p>We began to wonder:</p>
+  <p><strong>What if the places we pass every day were holding stories?</strong></p>
+  <p>Not tourist facts.</p>
+  <p>Not ratings.</p>
+  <p>Not recommendations.</p>
+  <p>The quieter things.</p>
+  <p>The things that happened there.</p>
+  <p>That question became <strong>Sea of Memories</strong>.</p>
+
+  <hr>
+
+  <h2>We were given one word: exploration</h2>
+  <p>Four weeks is a funny amount of time.</p>
+  <p>It is long enough to imagine something ambitious.</p>
+  <p>Long enough to sketch ideas on whiteboards, fill notebooks with possibilities, and convince yourself that almost anything is achievable.</p>
+  <p>But it is also short enough to discover that the hardest thing to build is not functionality.</p>
+  <p>It is meaning.</p>
+  <p>When we began the Apple Foundation Program, we were given a single theme:</p>
+  <p><strong>Exploration.</strong></p>
+  <p>At first, it felt like an invitation.</p>
+  <p>Maps.</p>
+  <p>Travel guides.</p>
+  <p>Hidden gems.</p>
+  <p>Weekend plans.</p>
+  <p>Routes to follow.</p>
+  <p>New places to discover around Sydney.</p>
+  <p>The more we brainstormed, the more we found ourselves circling around ideas that already existed in countless forms.</p>
+  <p>A city guide that helps people find somewhere new.</p>
+  <p>A recommendation platform that surfaces interesting locations.</p>
+  <p>A map that reveals hidden places around Sydney.</p>
+  <p>They all made sense.</p>
+  <p>They were practical.</p>
+  <p>Useful.</p>
+  <p>Buildable.</p>
+  <p>But none of them felt particularly memorable.</p>
+  <p>Because when we thought about our own lives, the places that stayed with us were rarely the newest ones.</p>
+  <p>They were the places where something happened.</p>
+  <p>A train station after a goodbye.</p>
+  <p>A café after a difficult conversation.</p>
+  <p>A library staircase where someone sat alone during a difficult semester.</p>
+  <p>A walk through Hyde Park after receiving a call they were not ready for.</p>
+  <p>A harbour view that made a new city feel like home.</p>
+  <p>The physical place remained exactly the same.</p>
+  <p>But the story attached to it changed everything.</p>
+  <p>So we stopped asking:</p>
+  <p><strong>Where should people explore?</strong></p>
+  <p>And started asking:</p>
+  <p><strong>What stories are already waiting to be discovered?</strong></p>
+  <p>That distinction became the foundation of our project.</p>
+
+  <hr>
+
+  <h2>Exploration did not need another map</h2>
+  <p>Most exploration tools are designed to help people move efficiently.</p>
+  <p>They optimise a route.</p>
+  <p>Recommend a destination.</p>
+  <p>Surface a hidden café.</p>
+  <p>Answer questions like:</p>
+  <p><strong>Where should I go?</strong></p>
+  <p><strong>What should I see?</strong></p>
+  <p><strong>What should I do next?</strong></p>
+  <p>There is nothing wrong with that.</p>
+  <p>But the more we looked at these tools, the more we realised they all focused on external exploration.</p>
+  <p>Exploration of geography.</p>
+  <p>Exploration of physical space.</p>
+  <p>Exploration of what is out there.</p>
+  <p>We became more interested in something quieter.</p>
+  <p>Internal exploration.</p>
+  <p>The exploration of memory.</p>
+  <p>The exploration of emotion.</p>
+  <p>The exploration of what a place might mean once you see it through somebody else’s eyes.</p>
+  <p>A person might walk through Central Station every day without thinking about it.</p>
+  <p>Then they read a memory from someone who arrived there alone on their first day in Sydney, carrying one suitcase and pretending not to be scared.</p>
+  <p>Suddenly, Central Station is no longer just a place to change platforms.</p>
+  <p>It becomes a beginning.</p>
+  <p>Or perhaps someone reads about a goodbye under the departure boards.</p>
+  <p>The station becomes something else again.</p>
+  <p>The location has not changed.</p>
+  <p>But the way we see it has.</p>
+  <p>That was the experience we wanted to create.</p>
+  <p>Not a tool for finding places.</p>
+  <p>A way to discover the emotional life already hidden inside them.</p>
+
+  <hr>
+
+  <h2>Places are never empty</h2>
+  <p>A bench is never just a bench.</p>
+  <p>It might be where someone waited every Friday afternoon for their mother to finish work.</p>
+  <p>It might be where two friends had their final conversation before moving to different cities.</p>
+  <p>It might be where someone sat after receiving difficult news, too overwhelmed to go home yet.</p>
+  <p>A train platform is never just a train platform.</p>
+  <p>It might be where someone welcomed a loved one home.</p>
+  <p>It might be where someone watched a relationship end.</p>
+  <p>It might be where someone decided to leave everything behind and start again.</p>
+  <p>A market is never just a market.</p>
+  <p>It might be where two strangers met by accident.</p>
+  <p>It might be where someone spent every weekend with a grandparent who is no longer here.</p>
+  <p>It might be where someone first felt that Sydney belonged to them.</p>
+  <p>Places are physical.</p>
+  <p>But our relationship with them is emotional.</p>
+  <p>What gives a location meaning is rarely its architecture.</p>
+  <p>It is the memories attached to it.</p>
+  <p>Love.</p>
+  <p>Loss.</p>
+  <p>Joy.</p>
+  <p>Fear.</p>
+  <p>Hope.</p>
+  <p>Regret.</p>
+  <p>Gratitude.</p>
+  <p>Nostalgia.</p>
+  <p>And most of those memories disappear.</p>
+  <p>Not because they are unimportant.</p>
+  <p>But because there is nowhere for them to live.</p>
+  <p>Social media often feels too performative.</p>
+  <p>Personal journals are deeply private.</p>
+  <p>Maps focus on navigation.</p>
+  <p>Review platforms focus on utility.</p>
+  <p>None of those spaces felt right for the kinds of memories we were imagining.</p>
+  <p>We wanted to create somewhere in between.</p>
+  <p>A place where people could leave a story anonymously.</p>
+  <p>A place where strangers could find emotional traces left behind by other strangers.</p>
+  <p>A place where a familiar location could become meaningful in a completely new way.</p>
+
+  <hr>
+
+  <h2>We did not need a feed. We needed a vessel.</h2>
+  <p>Once we understood the emotional core of the idea, we faced a practical question.</p>
+  <p>How should these memories exist inside a digital product?</p>
+  <p>At first, we explored familiar patterns.</p>
+  <p>Cards.</p>
+  <p>Lists.</p>
+  <p>Feeds.</p>
+  <p>Maps.</p>
+  <p>Collections.</p>
+  <p>Bookmarks.</p>
+  <p>Filters.</p>
+  <p>From a usability perspective, they worked.</p>
+  <p>Emotionally, they did not.</p>
+  <p>A feed made memories feel disposable.</p>
+  <p>A list made them feel organised.</p>
+  <p>A card made them feel consumable.</p>
+  <p>A map made them feel transactional.</p>
+  <p>The stories began to feel like content.</p>
+  <p>And content was exactly what we were trying to avoid.</p>
+  <p>Because memories are not content.</p>
+  <p>A memory is something fragile.</p>
+  <p>Something personal.</p>
+  <p>Something carried.</p>
+  <p>Sometimes for years.</p>
+  <p>Sometimes without ever being spoken aloud.</p>
+  <p>We realised we needed more than an interface pattern.</p>
+  <p>We needed a metaphor.</p>
+  <p>Something that could hold a memory without making it feel public.</p>
+  <p>That is when the bottle appeared.</p>
+  <p>A message in a bottle is one of humanity’s oldest symbols of hope and connection.</p>
+  <p>Someone writes something down.</p>
+  <p>Places it inside a vessel.</p>
+  <p>Releases it into the unknown.</p>
+  <p>And trusts that, someday, someone else might find it.</p>
+  <p>There is something deeply human about that act.</p>
+  <p>It is uncertain.</p>
+  <p>Imperfect.</p>
+  <p>Inefficient.</p>
+  <p>And strangely hopeful.</p>
+  <p>The bottle transformed the experience from posting into releasing.</p>
+  <p>From publishing into letting go.</p>
+  <p>From sharing into trusting.</p>
+  <p>Instead of uploading a memory, users place it inside a bottle and release it into the sea.</p>
+  <p>They do not know who will find it.</p>
+  <p>They do not know when it will be discovered.</p>
+  <p>They do not know whether it will matter.</p>
+  <p>But they release it anyway.</p>
+  <p>That uncertainty became one of the most meaningful parts of the product.</p>
+
+  <hr>
+
+  <h2>The sea was not decoration</h2>
+  <p>Once we had bottles, another question followed.</p>
+  <p>Where do bottles belong?</p>
+  <p>A bottle on a blank screen felt disconnected.</p>
+  <p>A bottle inside a list felt administrative.</p>
+  <p>A bottle pinned to a map felt mechanical.</p>
+  <p>A bottle belongs in the sea.</p>
+  <p>That realisation shaped the entire experience.</p>
+  <p>The sea was never just a visual theme.</p>
+  <p>It became the interaction model.</p>
+  <p>The emotional environment.</p>
+  <p>The shared space where stories could drift, wait, and be discovered.</p>
+  <p>When users open Sea of Memories, they do not arrive in a feed.</p>
+  <p>They arrive in a calm ocean of drifting bottles.</p>
+  <p>Some float nearby.</p>
+  <p>Some sit further away.</p>
+  <p>Some catch your attention immediately.</p>
+  <p>Others reveal themselves slowly.</p>
+  <p>Nothing demands attention.</p>
+  <p>Nothing competes for clicks.</p>
+  <p>Nothing insists on being consumed.</p>
+  <p>The experience encourages wandering rather than scrolling.</p>
+  <p>That difference mattered.</p>
+  <p>Scrolling is fast.</p>
+  <p>Scrolling is purposeful.</p>
+  <p>Scrolling often means moving on.</p>
+  <p>Wandering is different.</p>
+  <p>Wandering invites curiosity.</p>
+  <p>Patience.</p>
+  <p>Reflection.</p>
+  <p>Serendipity.</p>
+  <p>We wanted users to feel as though they were discovering memories rather than being served them.</p>
+  <p>The sea gave us a way to create that feeling.</p>
+  <p>It slowed the experience down.</p>
+  <p>It made discovery feel accidental.</p>
+  <p>It gave the stories room to breathe.</p>
+
+  <hr>
+
+  <h2>A story can begin with a place, a feeling, or a year</h2>
+  <p>A completely open sea sounded poetic.</p>
+  <p>But it could also become overwhelming.</p>
+  <p>People needed a way to begin their journey without turning the app into a search engine.</p>
+  <p>So we asked ourselves:</p>
+  <p><strong>What are the natural ways someone might look for a memory?</strong></p>
+  <p>Three answers kept appearing.</p>
+
+  <h3>By place</h3>
+  <p>Sometimes the place is the beginning.</p>
+  <p>You might want to see what Glebe Market has been holding.</p>
+  <p>Or Central Station.</p>
+  <p>Or the Opera House.</p>
+  <p>But we did not want locations to feel like coordinates.</p>
+  <p>We wanted them to feel like emotional containers.</p>
+  <div class="place">
+    <p><strong>Glebe Market</strong></p>
+    <p>23 bottles</p>
+    <p>Mostly bittersweet</p>
+  </div>
+  <div class="place">
+    <p><strong>Central Station</strong></p>
+    <p>14 bottles</p>
+    <p>Mostly goodbyes</p>
+  </div>
+  <div class="place">
+    <p><strong>State Library Steps</strong></p>
+    <p>8 bottles</p>
+    <p>Quiet comfort</p>
+  </div>
+  <p>Each place carried a small emotional character.</p>
+  <p>Not because a location can be reduced to one feeling.</p>
+  <p>But because the stories gathering there start to create a mood.</p>
+
+  <h3>By time</h3>
+  <p>Sometimes people want to revisit a particular chapter.</p>
+  <p>A memory from 2016 carries a different emotional texture from one written in 2026.</p>
+  <p>Time became a way to move through collective memory.</p>
+  <p>Almost like emotional archaeology.</p>
+  <p>Not just, “What happened here?”</p>
+  <p>But, “What was this place holding then?”</p>
+
+  <h3>By emotion</h3>
+  <p>Sometimes you do not know what story you are looking for.</p>
+  <p>You only know how you feel.</p>
+  <p>Nostalgia.</p>
+  <p>Joy.</p>
+  <p>Love.</p>
+  <p>Sadness.</p>
+  <p>Fear.</p>
+  <p>Gratitude.</p>
+  <p>Longing.</p>
+  <p>Hope.</p>
+  <p>Emotion became another door into the sea.</p>
+  <p>Not because it was efficient.</p>
+  <p>Because it felt human.</p>
+  <p>The goal was never to help people filter faster.</p>
+  <p>It was to give them different ways to wander.</p>
+
+  <hr>
+
+  <h2>The interface had to whisper</h2>
+  <p>Sea of Memories could not feel like a productivity tool.</p>
+  <p>It could not feel like a social network.</p>
+  <p>It could not feel like a game.</p>
+  <p>It needed to feel calm.</p>
+  <p>Gentle.</p>
+  <p>Reflective.</p>
+  <p>A little mysterious.</p>
+  <p>We wanted the interface to feel discovered rather than downloaded.</p>
+  <p>Like something quietly waiting to be explored.</p>
+  <p>That led us towards a softer visual language.</p>
+  <p>Muted off-white backgrounds.</p>
+  <p>Blue glass bottles.</p>
+  <p>Subtle ocean textures.</p>
+  <p>Gentle movement.</p>
+  <p>Handwritten notes.</p>
+  <p>Generous spacing.</p>
+  <p>Every design decision came back to one question:</p>
+  <p><strong>Does this help the memory breathe?</strong></p>
+  <p>If a button felt too loud, we simplified it.</p>
+  <p>If typography felt too heavy, we softened it.</p>
+  <p>If an animation felt too energetic, we slowed it down.</p>
+  <p>If labels explained too much, we removed them.</p>
+  <p>The goal was never minimalism for its own sake.</p>
+  <p>The goal was emotional clarity.</p>
+  <p>We wanted the stories to stay at the centre.</p>
+  <p>Not the interface.</p>
+  <p>That became one of our guiding principles:</p>
+  <p><strong>The UI should never compete with the memory.</strong></p>
+
+  <hr>
+
+  <h2>The smallest interaction became one of the hardest</h2>
+  <p>One of the most difficult design problems involved something deceptively simple.</p>
+  <p>Opening a bottle.</p>
+  <p>In early prototypes, tapping a bottle opened it immediately.</p>
+  <p>Functionally, it worked.</p>
+  <p>Emotionally, it did not.</p>
+  <p>Because users were also moving through the sea.</p>
+  <p>Every touch carried uncertainty.</p>
+  <p>People accidentally opened bottles while trying to explore.</p>
+  <p>The experience became tense.</p>
+  <p>Instead of wandering freely, users became cautious.</p>
+  <p>That tiny friction changed the feeling of the whole app.</p>
+  <p>So we reconsidered the interaction.</p>
+  <p>A bottle could not behave like an ordinary button.</p>
+  <p>Opening one needed to feel intentional.</p>
+  <p>Like finding something and choosing to engage with it.</p>
+  <p>Not accidentally triggering a screen.</p>
+  <p>This led to countless refinements.</p>
+  <p>Bottle spacing.</p>
+  <p>Motion behaviour.</p>
+  <p>Touch targets.</p>
+  <p>Animation timing.</p>
+  <p>Feedback states.</p>
+  <p>Interaction thresholds.</p>
+  <p>Tiny details that many users may never consciously notice.</p>
+  <p>But collectively, they shaped the emotional quality of the experience.</p>
+  <p>The difference between frustration and immersion often came down to milliseconds.</p>
+  <p>A slightly slower animation.</p>
+  <p>A calmer motion curve.</p>
+  <p>A clearer sense of touch.</p>
+  <p>The project taught us that emotional design often lives in the smallest interactions.</p>
+
+  <hr>
+
+  <h2>Saving a memory needed its own kind of place</h2>
+  <p>Most apps have saved content.</p>
+  <p>Bookmarks.</p>
+  <p>Favourites.</p>
+  <p>Collections.</p>
+  <p>Archives.</p>
+  <p>None of those names felt right.</p>
+  <p>They sounded functional.</p>
+  <p>Administrative.</p>
+  <p>Transactional.</p>
+  <p>We wanted saving a memory to feel more personal.</p>
+  <p>That is where the idea of the <strong>Tidepool</strong> emerged.</p>
+  <p>If the sea represents discovery, the Tidepool represents reflection.</p>
+  <p>It is where meaningful memories gather.</p>
+  <p>A quieter space.</p>
+  <p>A personal space.</p>
+  <p>A place users can return to.</p>
+  <p>The bottles inside a Tidepool are not necessarily the most popular.</p>
+  <p>They are simply the ones that stayed with someone.</p>
+  <p>Perhaps a stranger’s story reminded them of home.</p>
+  <p>Perhaps it articulated a feeling they had never been able to express.</p>
+  <p>Perhaps it arrived at exactly the right time.</p>
+  <p>The Tidepool acknowledges that memories can become meaningful even when they belong to someone else.</p>
+  <p>And that kind of connection deserved its own space in the app.</p>
+
+  <hr>
+
+  <h2>We had to turn a feeling into something we could build</h2>
+  <p>By this point, the concept was clear in conversation.</p>
+  <p>But conversation does not build an app.</p>
+  <p>We needed a way to translate an emotional idea into flows, components, interactions, states, and code.</p>
+  <p>So we created two working documents.</p>
+  <h3>PRD.md</h3>
+  <p>The Product Requirements Document defined what the app needed to do.</p>
+  <p>The core experience.</p>
+  <p>Main user flows.</p>
+  <p>MVP features.</p>
+  <p>Content structure.</p>
+  <p>Feature priorities.</p>
+  <p>What needed to exist for TestFlight.</p>
+  <h3>Design.md</h3>
+  <p>The design document defined how the app needed to behave and feel.</p>
+  <p>Visual rules.</p>
+  <p>Typography.</p>
+  <p>Spacing.</p>
+  <p>Components.</p>
+  <p>Screen hierarchy.</p>
+  <p>Motion.</p>
+  <p>Interaction notes.</p>
+  <p>Edge cases.</p>
+  <p>The emotional tone we were trying to protect.</p>
+  <p>These documents became the bridge between intention and implementation.</p>
+  <p>They also exposed the gaps in our thinking.</p>
+  <p>A flow that feels complete in a conversation becomes much less complete when you have to define every screen, state, and decision.</p>
+  <p>A polished Figma screen becomes much less polished when you have to decide what happens when there is no content.</p>
+  <p>Or when a user taps too quickly.</p>
+  <p>Or when a story fails to load.</p>
+  <p>The documentation did not just organise our work.</p>
+  <p>It made us think more clearly.</p>
+
+  <hr>
+
+  <h2>AI helped us build faster. It did not decide what was worth building.</h2>
+  <p>Our build process looked something like this:</p>
+  <p><strong>Idea → PRD → Design.md → Figma → Prompt → SwiftUI → Test → Refine</strong></p>
+  <p>We used Cursor, Claude, and ChatGPT throughout the process.</p>
+  <p>They helped us structure screens, understand unfamiliar SwiftUI patterns, debug problems, explore logic, and move through repetitive work faster.</p>
+  <p>But the useful part was never simply asking an AI tool to “build an app.”</p>
+  <p>The useful part was giving it context.</p>
+  <p>When the prompt was vague, the output was vague.</p>
+  <p>When the screen had no clear purpose, the code became generic.</p>
+  <p>When the design intent was unclear, the interaction felt wrong.</p>
+  <p>Once we could explain what the experience was for, what the user should do, what it should feel like, and how each screen should behave, the tools became much more useful.</p>
+  <p>Most of our work followed the same loop:</p>
+  <p>Define the interaction.</p>
+  <p>Design the intended experience.</p>
+  <p>Build a first version.</p>
+  <p>Run it in Xcode.</p>
+  <p>Find what broke.</p>
+  <p>Compare it back to the feeling we were trying to create.</p>
+  <p>Refine.</p>
+  <p>Repeat.</p>
+  <p>AI helped us move faster.</p>
+  <p>It did not replace judgment.</p>
+  <p>It did not replace taste.</p>
+  <p>And it did not decide what deserved to exist in the product.</p>
+  <p>That part still belonged to us.</p>
+
+  <hr>
+
+  <h2>We had to let some ideas go</h2>
+  <p>Four weeks forces clarity.</p>
+  <p>We talked about custom bottle styles.</p>
+  <p>More ways to respond to stories.</p>
+  <p>Notifications.</p>
+  <p>Expanded filters.</p>
+  <p>Richer collections.</p>
+  <p>Larger social features.</p>
+  <p>Some were fun.</p>
+  <p>Some were useful.</p>
+  <p>Not all of them belonged in the version we were trying to ship.</p>
+  <p>As TestFlight got closer, we kept returning to the core promise:</p>
+  <p><strong>Discover a memory.</strong></p>
+  <p><strong>Feel something.</strong></p>
+  <p><strong>Leave one behind.</strong></p>
+  <p>Anything that distracted from that could wait.</p>
+  <p>The final version is not every idea we had.</p>
+  <p>It is the version that protected the heart of the idea most carefully.</p>
+
+  <hr>
+
+  <h2>What we shipped</h2>
+  <p>By the end of four weeks, Sea of Memories was available through TestFlight as a functioning iOS MVP.</p>
+  <p>Users could:</p>
+  <ul>
+    <li>Enter a shared sea of floating memory bottles.</li>
+    <li>Discover anonymous stories left by other people.</li>
+    <li>Explore stories through time, place, and emotion.</li>
+    <li>Read memories connected to familiar Sydney locations.</li>
+    <li>Save stories that resonated with them to their Tidepool.</li>
+    <li>Write and release their own memories back into the sea.</li>
+    <li>Experience the product through a custom SwiftUI interface powered by Firebase.</li>
+  </ul>
+  <p>The final product was not the biggest version of our vision.</p>
+  <p>It was not the most feature-rich.</p>
+  <p>It was not the most technically complex.</p>
+  <p>But it was the version that most clearly expressed the idea.</p>
+  <p>And for this project, clarity mattered more than scale.</p>
+
+  <hr>
+
+  <h2>What stayed with us</h2>
+  <p>Sea of Memories began as a project about exploration.</p>
+  <p>But it became a project about attention.</p>
+  <p>About noticing.</p>
+  <p>About slowing down long enough to realise that the places around us are filled with invisible stories.</p>
+  <p>The Opera House is not just a landmark.</p>
+  <p>Central Station is not just a transport hub.</p>
+  <p>Glebe Market is not just a weekend destination.</p>
+  <p>Hyde Park is not just somewhere to walk through.</p>
+  <p>A park bench is not just somewhere to sit.</p>
+  <p>Every place carries traces of human experience.</p>
+  <p>Moments of joy.</p>
+  <p>Moments of grief.</p>
+  <p>Moments of uncertainty.</p>
+  <p>Moments of transformation.</p>
+  <p>Most remain unseen.</p>
+  <p>Yet they shape the way people experience the world.</p>
+  <p>Sea of Memories was our attempt to make those stories discoverable.</p>
+  <p>Not through ratings.</p>
+  <p>Not through recommendations.</p>
+  <p>Not through an algorithm deciding what should matter.</p>
+  <p>But through empathy.</p>
+  <p>Through curiosity.</p>
+  <p>Through memory.</p>
+  <p>The biggest lesson we learned is that exploration does not always mean travelling farther.</p>
+  <p>Sometimes it means looking closer.</p>
+  <p>Sometimes it means seeing a familiar place through someone else’s eyes.</p>
+  <p>Sometimes it means discovering that the city around you has been quietly holding stories all along.</p>
+  <p>And sometimes, it means finding the courage to leave one of your own behind.</p>
+</body>
+</html>
